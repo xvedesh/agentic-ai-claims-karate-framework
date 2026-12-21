@@ -7,7 +7,11 @@
   "type": "commonjs",
   "scripts": {
     "start": "node index.js",
-    "dev": "node index.js"
+    "dev": "node index.js",
+    "test": "node --test \"test/**/*.test.js\"",
+    "coverage:unit": "c8 --report-dir=../target/coverage/server-unit-lane --reporter=text-summary --reporter=json-summary --reporter=text --all --include=*.js --include=rules/** --include=pipeline/** --include=routes/** --exclude=scripts/** --exclude=test/** node --test \"test/**/*.test.js\"",
+    "coverage:api": "node scripts/coverage-api-lane.js",
+    "mutation:smoke": "node scripts/mutation-smoke.js"
   },
   "engines": {
     "node": ">=20"
@@ -15,5 +19,8 @@
   "dependencies": {
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "c8": "^12.0.0"
   }
 }

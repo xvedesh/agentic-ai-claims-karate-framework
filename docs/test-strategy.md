@@ -47,6 +47,8 @@ before being copied into `src/test/resources/features/`.
 | `@negative` | 4xx contract / error-envelope scenarios. | yes |
 | `@pipeline` | Event-log / TRN-correlation scenarios. | yes |
 | `@db` | The single H2/JDBC mirror-and-assert scenario. | yes |
+| `@boundary` | Both sides of each rule threshold and legitimate near misses (added in the coverage audit). | yes |
+| `@overlap` | Several rules firing on one claim; checks the priority model end to end. | yes |
 | `@regression` | Aggregator — every rule scenario plus the contract suite. | yes |
 | `@intentional-failure` | Intentionally failing demo features. | **excluded** |
 | `@demo-failure` | Same scenarios under a friendlier alias for live demos. | excluded (via `@intentional-failure`) |
@@ -61,7 +63,8 @@ src/test/resources/features/
   _common/   <-- callable features only, all tagged @ignore
     auth.feature          (called once via karate.callSingle in karate-config.js)
     reset.feature         (called from every scenario's Background)
-    helpers.feature       (createEncounter / createClaim / submitClaim / getClaimAlerts)
+    helpers.feature       (createEncounter / createClaim / submitClaim / getClaimAlerts, selected by tag)
+    consistency.feature   (claim, adjudication, 835 amounts, alerts and events must agree)
   _demo/
     demo_assertion_drift.feature   @intentional-failure @demo-failure
   happy/
@@ -85,6 +88,10 @@ src/test/resources/features/
   pipeline/
     events.feature                 @pipeline @regression  (2 scenarios)
     db_assertion.feature           @db @pipeline @regression
+  boundaries/
+    rule_boundaries.feature        @boundary @regression  (9 scenarios)
+  overlap/
+    rule_overlaps.feature          @overlap @regression   (4 scenarios)
 ```
 
 ## Delivered scenario count (Phase 4 MVP)
@@ -100,7 +107,9 @@ src/test/resources/features/
 | `@pipeline` | 2 | Happy-path event chain + denied-claim ALERT_RAISED chain. |
 | `@db` | 1 | Mirror an adjudication into H2 and assert via SELECT. |
 | `@intentional-failure` `@demo-failure` | 2 | ASSERTION_DRIFT + STALE_BASELINE failures, **excluded by default**. |
-| **Total green (default profile)** | **26** | 14 features. |
+| `@boundary` | 9 | Added in the coverage audit: threshold pairs, near misses, phantom mismatch, DRAFT sibling. |
+| `@overlap` | 4 | Added in the coverage audit: the documented co-firing table. |
+| **Total green (default profile)** | **39** | 16 features (26 in 14 features at `ef47817`). |
 | **Total intentional fails (`--tags @demo-failure`)** | **2** | For the Failure Analyzer demo. |
 
 Every one of the 9 catalogued FWA rule codes
@@ -178,3 +187,10 @@ cd server; npm install; npm start
 .\mvnw.cmd test "-Dkarate.options=--tags @fraud"
 .\mvnw.cmd test "-Dkarate.options=--tags @abuse or @waste"
 ```
+
+## Unit lane and seeded regressions
+
+Karate is the API contract. Thresholds that the synthetic reference data cannot reach through the API
+(for example tier-2 procedures, which `codes.json` does not contain) are covered by Node unit tests in
+`server/test/`. `server/scripts/mutation-smoke.js` applies 12 hand-written regressions one at a time and
+reports which lane catches each. Results and commands: `docs/quality/coverage-audit.md`.

@@ -1,12 +1,13 @@
 @ignore
 Feature: Reusable claim/encounter helpers
 
-  # Each Scenario in this file is meant to be invoked via `call read(...) { op: '...', ... }`.
+  # Each Scenario is invoked by tag, e.g. `call read('classpath:features/_common/helpers.feature@createClaim') { body: ... }`.
   # All operations use the shared headers from karate-config.js.
 
   Background:
     * configure headers = headers
 
+  @createEncounter
   Scenario: createEncounter
     # args: { memberId, providerId, serviceDate, diagnosisCodes }
     Given url baseUrl + '/api/encounters'
@@ -23,6 +24,7 @@ Feature: Reusable claim/encounter helpers
     Then status 201
     * def encounterId = response.encounterId
 
+  @createClaim
   Scenario: createClaim
     # args: { body }   (body is a fully-formed claim payload)
     Given url baseUrl + '/api/claims'
@@ -32,6 +34,7 @@ Feature: Reusable claim/encounter helpers
     * def claimId = response.claimId
     * def claim = response
 
+  @submitClaim
   Scenario: submitClaim
     # args: { claimId }
     Given url baseUrl + '/api/claims/' + claimId + '/submit'
@@ -41,6 +44,7 @@ Feature: Reusable claim/encounter helpers
     * def adjudication = response.adjudication
     * def claim = response.claim
 
+  @getClaimAlerts
   Scenario: getClaimAlerts
     # args: { claimId }
     Given url baseUrl + '/api/claims/' + claimId + '/alerts'

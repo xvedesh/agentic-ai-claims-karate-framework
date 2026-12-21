@@ -60,7 +60,7 @@ event. Persisted alert shape:
 | **Trigger** | A non-DRAFT prior claim exists with the same `memberId`, `providerId`, `serviceDate`, AND a line with the same `procedureCode` and `billedAmount`, within 90 days. |
 | **Real-world analog** | Duplicate-billing detection — provider rebills the same encounter. |
 | **Evidence** | `duplicateOf`, `memberId`, `providerId`, `serviceDate`, `procedureCode`, `billedAmount`, `priorStatus`. |
-| **Guardrail** | A claim with the same member/provider/DOS but a *different* `procedureCode` or `billedAmount` does not fire. |
+| **Guardrail** | A claim with the same member/provider/DOS but a *different* `procedureCode` or `billedAmount` does not fire, and neither does an unsubmitted DRAFT sibling. Because the date of service must match exactly, the 90-day window can never exclude a match; it is a defensive check, not a separate condition. |
 | **Fixture** | Seeded `CLM-00050` (PAID). Re-billing the exact same line for `MBR-00010 + PRV-00001 + 2026-03-01 + PROC-OFFICE-VISIT-1 + $100` triggers the rule. |
 
 #### 2. `FRAUD_PHANTOM_BILLING` — CRITICAL — DENY
@@ -70,7 +70,7 @@ event. Persisted alert shape:
 | **Trigger** | Claim has no `encounterId`, OR `encounterId` references an encounter whose `memberId` / `providerId` / `serviceDate` does not match the claim header. |
 | **Real-world analog** | Services not rendered — the chart does not back the bill. |
 | **Evidence** | `claimId`, `encounterId`, mismatch flags `{memberMismatch, providerMismatch, dateMismatch}`. |
-| **Guardrail** | Claim with a matching encounter does not fire. The Phase-1 validator already rejects unknown `encounterId`s, so the mismatch path only fires after store mutations (defensive). |
+| **Guardrail** | Claim with a matching encounter does not fire. The validator rejects only *unknown* `encounterId`s: an encounter that exists but belongs to another member, provider or date passes validation, so the mismatch path is reachable through the API (`features/boundaries/rule_boundaries.feature`). Only the encounter-not-found branch is defensive. |
 | **Fixture** | Submit a draft for `MBR-00010 / PRV-00001` without setting `encounterId`. |
 
 #### 3. `FRAUD_INVALID_PROVIDER` — HIGH — DENY
