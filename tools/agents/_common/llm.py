@@ -13,17 +13,17 @@ Provider-specific env (only the relevant ones are read):
                              or http://localhost:1234/v1 for LM Studio)
     LOCAL_MODEL
 
-Phase 0 ships a no-op surface so callers can write
-``if is_llm_enabled(): ...`` from day one without an SDK installed.
-Real provider calls land in Phase 7 (Failure Analyzer enrichment) and
-Phase 8 (scaffold variant extrapolation).
+Callers check ``is_llm_enabled()`` first. ``chat_json`` makes one live call
+through the configured provider's official SDK (imported lazily), so the
+offline demo and CI need neither an SDK nor a key. Used by the claims
+review eval's opt-in live lane (``tools/claims_review``).
 """
 
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
-from typing import Optional
+from dataclasses import dataclass, field
+from typing import Any, Optional
 
 
 def is_llm_enabled() -> bool:
@@ -58,7 +58,7 @@ def load_config() -> Optional[LLMConfig]:
             provider="anthropic",
             api_key=os.getenv("ANTHROPIC_API_KEY"),
             base_url=os.getenv("ANTHROPIC_BASE_URL"),
-            model=os.getenv("ANTHROPIC_MODEL", "claude-3-5-sonnet-latest"),
+            model=os.getenv("ANTHROPIC_MODEL", "claude-opus-5-5"),
         )
     if provider == "local":
         return LLMConfig(
@@ -70,6 +70,46 @@ def load_config() -> Optional[LLMConfig]:
     return None
 
 
-def chat(prompt: str, system: str = "") -> str:  # pragma: no cover - stub
-    """Phase 0 stub. Real provider calls land in Phase 7."""
-    raise NotImplementedError("LLM chat lands in Phase 7")
+class LLMDisabled(RuntimeError):
+    """Raised when a live call is attempted without LLM_ENABLED=true."""
+
+
+class LLMRefusal(RuntimeError):
+    """The provider declined the request (recorded as a failed case, never retried)."""
+
+
+@dataclass(frozen=True)
+class ChatResult:
+    text: str
+    provider: str
+    model: Optional[str]
+    served_by: Optional[str]
+    stop_reason: Optional[str]
+    latency_ms: int
+    input_tokens: Optional[int]
+    output_tokens: Optional[int]
+    notes: dict = field(default_factory=dict)
+
+
+def chat_json(system: str, user: str, schema: dict[str, Any], max_tokens: int = 8000) -> ChatResult:
+    """One live call that must return a JSON object. Opt-in: requires LLM_ENABLED=true.
+
+    The provider SDK is imported lazily, so offline runs need neither the SDK nor a key.
+    """
+    cfg = load_config()
+    if cfg is None:
+        raise LLMDisabled("LLM_ENABLED is not true; live calls are opt-in")
+    if cfg.provider == "anthropic":
+        from . import llm_anthropic
+
+        return llm_anthropic.chat_json(cfg, system, user, schema, max_tokens)
+    if cfg.provider in {"openai", "local"}:
+        from . import llm_openai
+
+        return llm_openai.chat_json(cfg, system, user, schema, max_tokens)
+    raise LLMDisabled(f"unknown LLM_PROVIDER {cfg.provider!r}")
+
+
+def chat(prompt: str, system: str = "") -> str:  # pragma: no cover - not used by the offline demo
+    """Plain-text call kept for the older agents' interface."""
+    return chat_json(system or "Reply with a JSON object.", prompt, {"type": "object"}).text

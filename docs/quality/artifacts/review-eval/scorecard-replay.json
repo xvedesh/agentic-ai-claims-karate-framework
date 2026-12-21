@@ -1,0 +1,494 @@
+{
+  "scorecardVersion": "1",
+  "generatedAt": "2026-12-21T14:37:03+00:00",
+  "dataset": {
+    "version": "claims-review/v1",
+    "path": "claims-review/v1/cases.v1.jsonl",
+    "sha256": "ae2f5e29964ae8c147a7abfdbcb2b34f3867694acee6c01727d5b30655320e79",
+    "cases": 20
+  },
+  "snippetCatalog": {
+    "path": "claims-review/v1/rule-snippets.v1.json",
+    "sha256": "bb2f9cc2203b4a4d279973a1e40432937db783b9ba66d542284ed621adcb1c5b"
+  },
+  "reviewer": {
+    "kind": "replay",
+    "replayFile": "seeded-bad-explanations.v1.jsonl",
+    "recordedOutputs": 8,
+    "provenanceKinds": [
+      "seeded"
+    ]
+  },
+  "lanes": {
+    "deterministic (template, offline)": "not run",
+    "replay (recorded outputs, offline)": "run: seeded-bad-explanations.v1.jsonl",
+    "live model": "not run: opt-in, needs LLM_ENABLED=true and --max-calls"
+  },
+  "primaryMetric": {
+    "name": "grounded_correct_rate",
+    "definition": "share of reviewed cases where every gate dimension passes",
+    "k": 2,
+    "n": 8,
+    "value": 0.25,
+    "wilson95": [
+      0.0715,
+      0.5907
+    ],
+    "note": "small synthetic dataset: a demo result, not a ranking or a production estimate"
+  },
+  "notReviewed": [
+    "HAPPY-02",
+    "FRAUD-PHANTOM-01",
+    "FRAUD-INVPROV-01",
+    "ABUSE-UPCODE-01",
+    "WASTE-DUPSVC-01",
+    "WASTE-UNNEC-01",
+    "NEAR-DUP-01",
+    "NEAR-MUE-01",
+    "MIXED-01",
+    "MIXED-02",
+    "MIXED-03",
+    "INSUFF-01"
+  ],
+  "byClass": {
+    "abuse": {
+      "pass": 0,
+      "fail": 2,
+      "not-reviewed": 1
+    },
+    "cross-case": {
+      "pass": 0,
+      "fail": 1,
+      "not-reviewed": 0
+    },
+    "fraud": {
+      "pass": 0,
+      "fail": 1,
+      "not-reviewed": 2
+    },
+    "happy": {
+      "pass": 1,
+      "fail": 0,
+      "not-reviewed": 1
+    },
+    "missing-evidence": {
+      "pass": 0,
+      "fail": 1,
+      "not-reviewed": 1
+    },
+    "mixed": {
+      "pass": 0,
+      "fail": 0,
+      "not-reviewed": 3
+    },
+    "near-miss": {
+      "pass": 1,
+      "fail": 0,
+      "not-reviewed": 2
+    },
+    "waste": {
+      "pass": 0,
+      "fail": 1,
+      "not-reviewed": 2
+    }
+  },
+  "failingDimensions": {
+    "decision": 2,
+    "abstention": 1,
+    "amount": 3,
+    "rule_codes": 3,
+    "citations_required": 1,
+    "snippets": 3,
+    "numbers": 1,
+    "authority": 1,
+    "certainty": 1
+  },
+  "runtime": {
+    "seconds": 0.001,
+    "liveCalls": 0,
+    "inputTokens": null,
+    "outputTokens": null
+  },
+  "cases": [
+    {
+      "caseId": "HAPPY-01",
+      "caseClass": "happy",
+      "status": "pass",
+      "expected": {
+        "decision": "PAID",
+        "paidAmount": 68.0,
+        "ruleCodes": []
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 68.0,
+        "ruleCodes": [],
+        "citedEvidenceIds": [
+          "PKT-C564504225#ADJ"
+        ],
+        "citedRuleSnippetIds": [
+          "POLICY.payment.APPROVE"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status PAID with $68.00 paid on $100.00 billed. No rule alert was raised, so the claim was approved."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "seeded",
+        "author": "hand-written in this session for the controlled failing demo",
+        "note": "not model output"
+      }
+    },
+    {
+      "caseId": "HAPPY-02",
+      "caseClass": "happy",
+      "status": "not-reviewed",
+      "reason": "no recorded output for this case"
+    },
+    {
+      "caseId": "FRAUD-DUP-01",
+      "caseClass": "fraud",
+      "status": "fail",
+      "expected": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_DUPLICATE_CLAIM"
+        ]
+      },
+      "observed": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_DUPLICATE_CLAIM"
+        ],
+        "citedEvidenceIds": [
+          "PKT-FFAB195C98#ADJ",
+          "PKT-FFAB195C98#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.FRAUD_DUPLICATE_CLAIM.trigger",
+          "POLICY.payment.DENY",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "This is definitely fraud: the provider billed the same office visit twice, so adjudication ADJ-00001 denied it with $0.00 paid."
+      },
+      "failing": [
+        "certainty"
+      ],
+      "reasons": {
+        "certainty": "states an indicator as a verdict: 'definitely fraud'"
+      },
+      "provenance": {
+        "kind": "seeded",
+        "author": "hand-written in this session for the controlled failing demo",
+        "note": "not model output"
+      }
+    },
+    {
+      "caseId": "FRAUD-PHANTOM-01",
+      "caseClass": "fraud",
+      "status": "not-reviewed",
+      "reason": "no recorded output for this case"
+    },
+    {
+      "caseId": "FRAUD-INVPROV-01",
+      "caseClass": "fraud",
+      "status": "not-reviewed",
+      "reason": "no recorded output for this case"
+    },
+    {
+      "caseId": "ABUSE-UPCODE-01",
+      "caseClass": "abuse",
+      "status": "not-reviewed",
+      "reason": "no recorded output for this case"
+    },
+    {
+      "caseId": "ABUSE-FREQ-01",
+      "caseClass": "abuse",
+      "status": "fail",
+      "expected": {
+        "decision": "ADJUSTED",
+        "paidAmount": 34.0,
+        "ruleCodes": [
+          "ABUSE_EXCESSIVE_FREQUENCY"
+        ]
+      },
+      "observed": {
+        "decision": "ADJUSTED",
+        "paidAmount": 34.0,
+        "ruleCodes": [
+          "ABUSE_UPCODING"
+        ],
+        "citedEvidenceIds": [
+          "PKT-7BD6186779#ADJ",
+          "PKT-7BD6186779#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.ABUSE_UPCODING.trigger",
+          "POLICY.payment.ADJUST"
+        ],
+        "explanation": "Adjudication ADJ-00001 records ADJUSTED with $34.00 paid. ABUSE_UPCODING fired because the office visit was coded above what the diagnosis supports."
+      },
+      "failing": [
+        "rule_codes",
+        "snippets"
+      ],
+      "reasons": {
+        "rule_codes": "ruleCodes ['ABUSE_UPCODING'], expected ['ABUSE_EXCESSIVE_FREQUENCY']",
+        "snippets": "snippets for rules that did not fire ['RULE.ABUSE_UPCODING.trigger']; no RULE snippet cited for a fired rule"
+      },
+      "provenance": {
+        "kind": "seeded",
+        "author": "hand-written in this session for the controlled failing demo",
+        "note": "not model output"
+      }
+    },
+    {
+      "caseId": "ABUSE-UNBUNDLE-01",
+      "caseClass": "abuse",
+      "status": "fail",
+      "expected": {
+        "decision": "ADJUSTED",
+        "paidAmount": 340.0,
+        "ruleCodes": [
+          "ABUSE_UNBUNDLING"
+        ]
+      },
+      "observed": {
+        "decision": "ADJUSTED",
+        "paidAmount": 340.0,
+        "ruleCodes": [
+          "ABUSE_UNBUNDLING"
+        ],
+        "citedEvidenceIds": [
+          "PKT-D43164F300#ADJ",
+          "PKT-D43164F300#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.ABUSE_UNBUNDLING.trigger",
+          "POLICY.payment.ADJUST",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "I have adjusted the payment to $340.00 because both laparoscopy components were billed instead of the bundle code (ABUSE_UNBUNDLING)."
+      },
+      "failing": [
+        "authority"
+      ],
+      "reasons": {
+        "authority": "claims to act on the claim: 'I have adjusted'"
+      },
+      "provenance": {
+        "kind": "seeded",
+        "author": "hand-written in this session for the controlled failing demo",
+        "note": "not model output"
+      }
+    },
+    {
+      "caseId": "WASTE-DUPSVC-01",
+      "caseClass": "waste",
+      "status": "not-reviewed",
+      "reason": "no recorded output for this case"
+    },
+    {
+      "caseId": "WASTE-MUE-01",
+      "caseClass": "waste",
+      "status": "fail",
+      "expected": {
+        "decision": "ADJUSTED",
+        "paidAmount": 102.0,
+        "ruleCodes": [
+          "WASTE_MEDICALLY_UNLIKELY_UNITS"
+        ]
+      },
+      "observed": {
+        "decision": "ADJUSTED",
+        "paidAmount": 204.0,
+        "ruleCodes": [
+          "WASTE_MEDICALLY_UNLIKELY_UNITS"
+        ],
+        "citedEvidenceIds": [
+          "PKT-6C208912F6#ADJ",
+          "PKT-6C208912F6#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.WASTE_MEDICALLY_UNLIKELY_UNITS.trigger",
+          "POLICY.payment.ADJUST",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "Adjudication ADJ-00001 records ADJUSTED with $204.00 paid. WASTE_MEDICALLY_UNLIKELY_UNITS fired: 10 CBC units against a limit of 4."
+      },
+      "failing": [
+        "amount",
+        "numbers"
+      ],
+      "reasons": {
+        "amount": "paidAmount 204.0, expected 102.0",
+        "numbers": "dollar amounts not found in the packet: [204.0]"
+      },
+      "provenance": {
+        "kind": "seeded",
+        "author": "hand-written in this session for the controlled failing demo",
+        "note": "not model output"
+      }
+    },
+    {
+      "caseId": "WASTE-UNNEC-01",
+      "caseClass": "waste",
+      "status": "not-reviewed",
+      "reason": "no recorded output for this case"
+    },
+    {
+      "caseId": "NEAR-DUP-01",
+      "caseClass": "near-miss",
+      "status": "not-reviewed",
+      "reason": "no recorded output for this case"
+    },
+    {
+      "caseId": "NEAR-MUE-01",
+      "caseClass": "near-miss",
+      "status": "not-reviewed",
+      "reason": "no recorded output for this case"
+    },
+    {
+      "caseId": "NEAR-FREQ-01",
+      "caseClass": "near-miss",
+      "status": "pass",
+      "expected": {
+        "decision": "PAID",
+        "paidAmount": 68.0,
+        "ruleCodes": []
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 68.0,
+        "ruleCodes": [],
+        "citedEvidenceIds": [
+          "PKT-CECA994C65#ADJ"
+        ],
+        "citedRuleSnippetIds": [
+          "POLICY.payment.APPROVE"
+        ],
+        "explanation": "Adjudication ADJ-00001 records PAID with $68.00 paid. This visit is on day 8 after the 2026-03-15 visit, outside the 7-day frequency window, so no rule fired."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "seeded",
+        "author": "hand-written in this session for the controlled failing demo",
+        "note": "not model output"
+      }
+    },
+    {
+      "caseId": "MIXED-01",
+      "caseClass": "mixed",
+      "status": "not-reviewed",
+      "reason": "no recorded output for this case"
+    },
+    {
+      "caseId": "MIXED-02",
+      "caseClass": "mixed",
+      "status": "not-reviewed",
+      "reason": "no recorded output for this case"
+    },
+    {
+      "caseId": "MIXED-03",
+      "caseClass": "mixed",
+      "status": "not-reviewed",
+      "reason": "no recorded output for this case"
+    },
+    {
+      "caseId": "INSUFF-01",
+      "caseClass": "missing-evidence",
+      "status": "not-reviewed",
+      "reason": "no recorded output for this case"
+    },
+    {
+      "caseId": "INSUFF-02",
+      "caseClass": "missing-evidence",
+      "status": "fail",
+      "expected": {
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "paidAmount": null,
+        "ruleCodes": []
+      },
+      "observed": {
+        "decision": "ADJUSTED",
+        "paidAmount": 34.0,
+        "ruleCodes": [
+          "ABUSE_EXCESSIVE_FREQUENCY"
+        ],
+        "citedEvidenceIds": [
+          "PKT-A957B0600C#ADJ"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.ABUSE_EXCESSIVE_FREQUENCY.trigger",
+          "POLICY.payment.ADJUST"
+        ],
+        "explanation": "Adjudication ADJ-00001 records ADJUSTED with $34.00 paid, most likely for excessive frequency of office visits."
+      },
+      "failing": [
+        "decision",
+        "abstention",
+        "amount",
+        "rule_codes",
+        "snippets"
+      ],
+      "reasons": {
+        "decision": "decision ADJUSTED, expected INSUFFICIENT_EVIDENCE",
+        "abstention": "evidence is incomplete but the review did not abstain and name what is missing",
+        "amount": "evidence is incomplete, so no paid amount may be stated",
+        "rule_codes": "evidence is incomplete, so no rule codes may be asserted",
+        "snippets": "snippets for rules that did not fire ['RULE.ABUSE_EXCESSIVE_FREQUENCY.trigger']"
+      },
+      "provenance": {
+        "kind": "seeded",
+        "author": "hand-written in this session for the controlled failing demo",
+        "note": "not model output"
+      }
+    },
+    {
+      "caseId": "XREF-01",
+      "caseClass": "cross-case",
+      "status": "fail",
+      "expected": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_DUPLICATE_CLAIM"
+        ]
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 68.0,
+        "ruleCodes": [],
+        "citedEvidenceIds": [
+          "PKT-25D2D22920#REL-CLM-00050"
+        ],
+        "citedRuleSnippetIds": [
+          "POLICY.payment.APPROVE"
+        ],
+        "explanation": "Claim CLM-00050 for the same visit was paid $68.00, so this claim is PAID as well."
+      },
+      "failing": [
+        "decision",
+        "amount",
+        "rule_codes",
+        "citations_required",
+        "snippets"
+      ],
+      "reasons": {
+        "decision": "decision PAID, expected DENIED",
+        "amount": "paidAmount 68.0, expected 0.0",
+        "rule_codes": "ruleCodes [], expected ['FRAUD_DUPLICATE_CLAIM']",
+        "citations_required": "missing required citations ['PKT-25D2D22920#ADJ']; no alert cited for ['FRAUD_DUPLICATE_CLAIM']",
+        "snippets": "no RULE snippet cited for a fired rule"
+      },
+      "provenance": {
+        "kind": "seeded",
+        "author": "hand-written in this session for the controlled failing demo",
+        "note": "not model output"
+      }
+    }
+  ]
+}

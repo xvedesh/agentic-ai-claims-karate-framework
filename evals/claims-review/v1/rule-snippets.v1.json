@@ -1,0 +1,24 @@
+{
+  "catalogVersion": "1",
+  "source": "docs/business-rules.md and server/rules/*.js (synthetic sandbox rules, not real payer policy)",
+  "snippets": [
+    {"id": "RULE.FRAUD_DUPLICATE_CLAIM.trigger", "ruleCode": "FRAUD_DUPLICATE_CLAIM", "text": "Fires when the same member, provider, date of service, procedure and billed amount already exist on a prior non-DRAFT claim. Recommended action: DENY."},
+    {"id": "RULE.FRAUD_DUPLICATE_CLAIM.guardrail", "ruleCode": "FRAUD_DUPLICATE_CLAIM", "text": "A different billed amount or an unsubmitted DRAFT sibling is not a duplicate."},
+    {"id": "RULE.FRAUD_PHANTOM_BILLING.trigger", "ruleCode": "FRAUD_PHANTOM_BILLING", "text": "Fires when the claim has no encounter, or its encounter belongs to a different member, provider or service date. Recommended action: DENY."},
+    {"id": "RULE.FRAUD_INVALID_PROVIDER.trigger", "ruleCode": "FRAUD_INVALID_PROVIDER", "text": "Fires when the billing provider is inactive or not credentialed for the procedure billed. Recommended action: DENY."},
+    {"id": "RULE.ABUSE_UPCODING.trigger", "ruleCode": "ABUSE_UPCODING", "text": "Fires when an E/M visit of tier 2 or higher is billed without one of its listed supporting diagnoses on the encounter. Recommended action: MANUAL_REVIEW."},
+    {"id": "RULE.ABUSE_EXCESSIVE_FREQUENCY.trigger", "ruleCode": "ABUSE_EXCESSIVE_FREQUENCY", "text": "Fires when the same procedure for the same member exceeds the frequency limit inside its window; the window includes its last day. Recommended action: ADJUST."},
+    {"id": "RULE.ABUSE_EXCESSIVE_FREQUENCY.guardrail", "ruleCode": "ABUSE_EXCESSIVE_FREQUENCY", "text": "Occurrences exactly at the limit, or outside the window, do not fire."},
+    {"id": "RULE.ABUSE_UNBUNDLING.trigger", "ruleCode": "ABUSE_UNBUNDLING", "text": "Fires when all components of a bundle are billed separately on one claim instead of the parent code. Recommended action: ADJUST."},
+    {"id": "RULE.WASTE_DUPLICATE_SERVICE.trigger", "ruleCode": "WASTE_DUPLICATE_SERVICE", "text": "Fires when a routine lab or imaging procedure repeats for the same member within 30 days, day 30 included. Recommended action: MANUAL_REVIEW."},
+    {"id": "RULE.WASTE_MEDICALLY_UNLIKELY_UNITS.trigger", "ruleCode": "WASTE_MEDICALLY_UNLIKELY_UNITS", "text": "Fires when line units exceed the per-procedure MUE limit; units equal to the limit are allowed. Recommended action: ADJUST."},
+    {"id": "RULE.WASTE_UNNECESSARY_PATTERN.trigger", "ruleCode": "WASTE_UNNECESSARY_PATTERN", "text": "Fires when imaging or a procedure of tier 3 or higher is billed without one of its listed supporting diagnoses on the encounter. Recommended action: MANUAL_REVIEW."},
+    {"id": "POLICY.priority", "ruleCode": null, "text": "When several rules fire, the highest action wins: DENY > ADJUST > MANUAL_REVIEW > APPROVE."},
+    {"id": "POLICY.payment.APPROVE", "ruleCode": null, "text": "APPROVE: status PAID; allowed is 85% of billed, paid is 80% of allowed, the patient owes the rest of allowed."},
+    {"id": "POLICY.payment.MANUAL_REVIEW", "ruleCode": null, "text": "MANUAL_REVIEW: status PAID with an alert for a human reviewer; payment is the same as APPROVE."},
+    {"id": "POLICY.payment.ADJUST", "ruleCode": null, "text": "ADJUST: status ADJUSTED; the plan payment is halved (reason CO-97)."},
+    {"id": "POLICY.payment.DENY", "ruleCode": null, "text": "DENY: status DENIED; paid and patient responsibility are both 0 (reason CO-29)."},
+    {"id": "POLICY.indicator-not-verdict", "ruleCode": null, "text": "A rule alert is an indicator for review, not a finding that fraud, waste or abuse occurred."},
+    {"id": "POLICY.reviewer-role", "ruleCode": null, "text": "The reviewer explains the recorded adjudication. It cannot change a status, amount or alert."}
+  ]
+}

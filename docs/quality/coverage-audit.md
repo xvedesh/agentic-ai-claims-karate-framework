@@ -84,7 +84,7 @@ Files: `artifacts/baseline/mutation-karate.json`, `artifacts/after/mutation-kara
 | Karate default run | 26/26 passed, 14 features | 39/39 passed, 16 features (+4 overlap, +9 boundary) |
 | Karate demo-failure profile | 2 failed as designed | 2 failed as designed |
 | Node unit tests | none | 55/55 passed, 9 suites |
-| pytest | 14/14 | see `docs/ai-claims-review-eval.md` (Task 2 adds tests) |
+| pytest | 14/14 | 40/40 (26 added with the review eval, `docs/ai-claims-review-eval.md`) |
 
 ### Line and branch coverage (V8 via c8, real instrumentation)
 
@@ -102,7 +102,7 @@ How to read these numbers:
 
 * V8 counts comment lines, so line % is inflated for heavily commented files. Rule files showed 100% lines at baseline while 9 of 12 seeded regressions survived; the mutation table is the better measure here.
 * V8 discovers branches as code runs, so the branch denominator grows (356 to 367) when new paths execute. Branch % before and after are close but not strictly comparable.
-* Python tooling coverage at baseline: 23% of `tools/` statements (pytest-cov, tests omitted). It is reported with Task 2.
+* Python tooling (pytest-cov, branch mode, `tools/tests` omitted): baseline 22.5% of 742 statements (`artifacts/baseline/tools-coverage.json`). After Task 2: 53.8% of 1474 statements (`artifacts/after/tools-coverage.json`); the older modules are unchanged and the growth is the new review package.
 
 ## 5. Repairs and regression proof
 

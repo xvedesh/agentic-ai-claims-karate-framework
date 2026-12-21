@@ -8,11 +8,17 @@ on:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      karate_mutation:
+        description: "Also run the slow Karate-lane mutation smoke (12 Karate runs)"
+        type: boolean
+        default: false
 
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
@@ -35,6 +41,14 @@ jobs:
       - name: Install API dependencies
         working-directory: server
         run: npm ci
+
+      - name: Server unit tests with coverage
+        working-directory: server
+        run: npm run coverage:unit
+
+      - name: Seeded regressions, unit lane (fails if any mutant survives)
+        working-directory: server
+        run: npm run mutation:smoke -- --lane unit
 
       - name: Start API (background)
         working-directory: server
@@ -59,6 +73,13 @@ jobs:
       - name: Run Karate suite
         run: chmod +x mvnw && ./mvnw test -B
 
+      - name: Intentional failure demo still fails
+        run: |
+          if ./mvnw test -B -q -Dkarate.options="--tags @demo-failure" > /tmp/demo-failure.log 2>&1; then
+            echo "the @demo-failure scenarios passed; they are meant to fail"; exit 1
+          fi
+          grep -q "match failed" /tmp/demo-failure.log
+
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
@@ -67,7 +88,55 @@ jobs:
       - name: Tooling unit tests
         run: |
           pip install -e "./tools[dev]"
-          python -m pytest tools/tests -q
+          python -m pytest tools/tests -q --junitxml=reports/pytest-junit.xml
+
+      - name: Review eval dataset matches the sandbox (drift check)
+        run: python -m tools.cli review-capture --check --base-url http://localhost:3000
+
+      - name: Review eval, deterministic baseline (offline, no model)
+        run: python -m tools.cli review-eval --reviewer deterministic
+
+      - name: Review gate meta-eval
+        run: python -m tools.cli review-gate-check
+
+      - name: Seeded bad explanations must fail the gate
+        run: |
+          if python -m tools.cli review-eval --reviewer replay \
+               --replay evals/claims-review/v1/seeded-bad-explanations.v1.jsonl; then
+            echo "seeded bad explanations passed the gate"; exit 1
+          fi
+          python - <<'PY'
+          import json
+          sc = json.load(open("reports/claims-review/scorecard-replay.json"))
+          fails = {r["caseId"]: r["failing"] for r in sc["cases"] if r["status"] == "fail"}
+          assert "amount" in fails["WASTE-MUE-01"], fails
+          assert "rule_codes" in fails["ABUSE-FREQ-01"], fails
+          assert "certainty" in fails["FRAUD-DUP-01"], fails
+          print("seeded failures caught for the named reasons:", fails)
+          PY
+
+      - name: API-lane coverage (server under the Karate suite)
+        working-directory: server
+        run: COVERAGE_PORT=3101 npm run coverage:api
+
+      - name: Seeded regressions, Karate lane (manual runs only)
+        if: github.event_name == 'workflow_dispatch' && inputs.karate_mutation
+        working-directory: server
+        run: MUTATION_PORT=3102 npm run mutation:smoke -- --lane karate || true
+
+      - name: Upload quality artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-artifacts
+          if-no-files-found: warn
+          path: |
+            target/karate-reports/karate-summary-json.txt
+            target/coverage/**/coverage-summary.json
+            target/mutation-smoke/*.json
+            reports/claims-review/
+            reports/pytest-junit.xml
+            /tmp/claims-api.log
 
       - name: Stop API
         if: always()
