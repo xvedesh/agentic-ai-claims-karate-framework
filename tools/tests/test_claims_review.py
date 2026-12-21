@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import types
 
@@ -379,7 +380,10 @@ def test_live_eval_requires_an_explicit_call_budget(monkeypatch):
     monkeypatch.setenv("LLM_ENABLED", "true")
     res = CliRunner().invoke(app, ["review-eval", "--reviewer", "live"])
     assert res.exit_code != 0
-    assert "max-calls" in res.output
+    # Rich colours the usage error on GitHub Actions (it detects GITHUB_ACTIONS), which splits
+    # "--max-calls" with ANSI codes; compare the plain text.
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", res.output)
+    assert "max-calls" in plain
 
 
 def test_cli_exit_codes_for_clean_and_seeded_runs():
