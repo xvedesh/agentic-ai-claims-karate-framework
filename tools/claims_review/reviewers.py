@@ -167,6 +167,10 @@ class LiveReviewer:
                                 max_tokens=self.max_tokens)
         except llm.LLMRefusal as e:
             return ReviewOutput(None, prov, error=f"refusal: {e}")
+        except llm.LLMDisabled:
+            raise
+        except Exception as e:  # provider or network error: score this case as failed, keep going
+            return ReviewOutput(None, prov, error=f"provider error: {type(e).__name__}: {e}")
         prov.update({"servedBy": res.served_by, "stopReason": res.stop_reason,
                      "latencyMs": res.latency_ms, "inputTokens": res.input_tokens,
                      "outputTokens": res.output_tokens, **res.notes})

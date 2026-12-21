@@ -45,11 +45,21 @@ def register(app: typer.Typer) -> None:
     ) -> None:
         """Explain one adjudicated claim from a running local sandbox (read-only)."""
         with ReadOnlyClaimsClient(_base_url(base_url)) as ro:
+            if ro.get_json_or_none(f"/api/claims/{claim_id}") is None:
+                printer.fail(f"{claim_id} is not in the sandbox at {_base_url(base_url)}")
+                raise typer.Exit(code=2)
             packet = fetch_packet(ro, claim_id, packet_id=packet_id_for(f"ad-hoc/{claim_id}"), scenario="ad-hoc")
         reviewer = LiveReviewer(max_calls=1) if live else DeterministicReviewer()
         out = reviewer.review(claim_id, packet)
+        if out.error:
+            printer.fail(f"provider: {out.error}")
+            raise typer.Exit(code=1)
         g = check(out.raw, packet, derive_label(packet))
-        print(json.dumps(out.raw if not isinstance(out.raw, str) else json.loads(out.raw), indent=2))
+        try:
+            shown = json.loads(out.raw) if isinstance(out.raw, str) else out.raw
+            print(json.dumps(shown, indent=2))
+        except json.JSONDecodeError:
+            print(out.raw)
         (printer.ok if g.passed else printer.fail)(
             f"gate: {'grounded and consistent with the adjudication' if g.passed else g.reasons}")
         raise typer.Exit(code=0 if g.passed else 1)

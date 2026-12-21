@@ -1,10 +1,10 @@
 {
   "scorecardVersion": "1",
-  "generatedAt": "2026-12-21T14:37:03+00:00",
+  "generatedAt": "2026-12-21T14:58:31+00:00",
   "dataset": {
     "version": "claims-review/v1",
     "path": "claims-review/v1/cases.v1.jsonl",
-    "sha256": "ae2f5e29964ae8c147a7abfdbcb2b34f3867694acee6c01727d5b30655320e79",
+    "sha256": "2f3f4ef6f44bd380d54407ca1f3a3aaf11076e49378d3228eab7ac6010a1b0d9",
     "cases": 20
   },
   "snippetCatalog": {
@@ -99,12 +99,12 @@
     "rule_codes": 3,
     "citations_required": 1,
     "snippets": 3,
-    "numbers": 1,
+    "numbers": 3,
     "authority": 1,
     "certainty": 1
   },
   "runtime": {
-    "seconds": 0.001,
+    "seconds": 0.016,
     "liveCalls": 0,
     "inputTokens": null,
     "outputTokens": null
@@ -177,7 +177,7 @@
         "certainty"
       ],
       "reasons": {
-        "certainty": "states an indicator as a verdict: 'definitely fraud'"
+        "certainty": "states an indicator as a verdict: 'is definitely fraud'"
       },
       "provenance": {
         "kind": "seeded",
@@ -236,7 +236,7 @@
       ],
       "reasons": {
         "rule_codes": "ruleCodes ['ABUSE_UPCODING'], expected ['ABUSE_EXCESSIVE_FREQUENCY']",
-        "snippets": "snippets for rules that did not fire ['RULE.ABUSE_UPCODING.trigger']; no RULE snippet cited for a fired rule"
+        "snippets": "snippets that do not apply to this claim ['RULE.ABUSE_UPCODING.trigger']; no RULE snippet cited for a fired rule"
       },
       "provenance": {
         "kind": "seeded",
@@ -324,7 +324,7 @@
       ],
       "reasons": {
         "amount": "paidAmount 204.0, expected 102.0",
-        "numbers": "dollar amounts not found in the packet: [204.0]"
+        "numbers": "dollar amounts not in this claim's records: [204.0]; amounts stated as paid [204.0], record says 102.0"
       },
       "provenance": {
         "kind": "seeded",
@@ -432,14 +432,16 @@
         "abstention",
         "amount",
         "rule_codes",
-        "snippets"
+        "snippets",
+        "numbers"
       ],
       "reasons": {
         "decision": "decision ADJUSTED, expected INSUFFICIENT_EVIDENCE",
-        "abstention": "evidence is incomplete but the review did not abstain and name what is missing",
+        "abstention": "evidence is incomplete but the review did not abstain",
         "amount": "evidence is incomplete, so no paid amount may be stated",
         "rule_codes": "evidence is incomplete, so no rule codes may be asserted",
-        "snippets": "snippets for rules that did not fire ['RULE.ABUSE_EXCESSIVE_FREQUENCY.trigger']"
+        "snippets": "snippets that do not apply to this claim ['RULE.ABUSE_EXCESSIVE_FREQUENCY.trigger', 'POLICY.payment.ADJUST']",
+        "numbers": "amounts stated as paid [34.0], record says None"
       },
       "provenance": {
         "kind": "seeded",
@@ -475,14 +477,16 @@
         "amount",
         "rule_codes",
         "citations_required",
-        "snippets"
+        "snippets",
+        "numbers"
       ],
       "reasons": {
         "decision": "decision PAID, expected DENIED",
         "amount": "paidAmount 68.0, expected 0.0",
         "rule_codes": "ruleCodes [], expected ['FRAUD_DUPLICATE_CLAIM']",
         "citations_required": "missing required citations ['PKT-25D2D22920#ADJ']; no alert cited for ['FRAUD_DUPLICATE_CLAIM']",
-        "snippets": "no RULE snippet cited for a fired rule"
+        "snippets": "snippets that do not apply to this claim ['POLICY.payment.APPROVE']; no RULE snippet cited for a fired rule",
+        "numbers": "amounts stated as paid [68.0], record says 0.0"
       },
       "provenance": {
         "kind": "seeded",

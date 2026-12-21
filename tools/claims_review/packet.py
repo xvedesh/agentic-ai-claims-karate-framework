@@ -2,7 +2,8 @@
 
 The review path is read-only by construction: ``ReadOnlyClaimsClient`` can
 only log in and issue the GETs listed in ``_ALLOWED_GET``. It refuses every
-other method and path, and every host that is not loopback.
+other method and path, every host that is not loopback, and any base URL
+with a path, query or fragment. A request hook re-checks the final URL.
 """
 
 from __future__ import annotations
@@ -17,11 +18,11 @@ import httpx
 from .models import EvidenceItem, PacketSource, ReviewPacket
 
 _ALLOWED_GET = [
-    re.compile(r"^/health$"),
-    re.compile(r"^/api/claims/CLM-\d{5}$"),
-    re.compile(r"^/api/claims/CLM-\d{5}/adjudication$"),
-    re.compile(r"^/api/claims/CLM-\d{5}/alerts$"),
-    re.compile(r"^/api/pipeline/events$"),
+    re.compile(r"/health"),
+    re.compile(r"/api/claims/CLM-\d{5}"),
+    re.compile(r"/api/claims/CLM-\d{5}/adjudication"),
+    re.compile(r"/api/claims/CLM-\d{5}/alerts"),
+    re.compile(r"/api/pipeline/events"),
 ]
 _ALLOWED_POST = {"/auth/login"}
 _LOOPBACK = {"localhost", "127.0.0.1", "::1"}
@@ -40,10 +41,14 @@ class ReadOnlyClaimsClient:
 
     def __init__(self, base_url: str, username: str = "user1", password: str = "password1",
                  transport: Optional[httpx.BaseTransport] = None) -> None:
-        host = urlparse(base_url).hostname or ""
+        parts = urlparse(base_url)
+        host = parts.hostname or ""
         if host not in _LOOPBACK:
             raise ReviewPermissionError(f"review client only talks to a local sandbox, not {host!r}")
-        self._http = httpx.Client(base_url=base_url, timeout=10.0, transport=transport)
+        if parts.path not in ("", "/") or parts.query or parts.fragment or parts.params or parts.username:
+            raise ReviewPermissionError(f"base URL must be scheme://host:port only, not {base_url!r}")
+        self._http = httpx.Client(base_url=base_url, timeout=10.0, transport=transport,
+                                  event_hooks={"request": [self._check_final_url]})
         self._username = username
         self._password = password
         self._token: Optional[str] = None
@@ -65,15 +70,20 @@ class ReadOnlyClaimsClient:
             self._token = r.json()["accessToken"]
         return self._token
 
-    def _request(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
+    @staticmethod
+    def _allowed(method: str, path: str) -> bool:
         if method == "GET":
-            if not any(p.match(path) for p in _ALLOWED_GET):
-                raise ReviewPermissionError(f"GET {path} is not on the review allowlist")
-        elif method == "POST":
-            if path not in _ALLOWED_POST:
-                raise ReviewPermissionError(f"POST {path} is not on the review allowlist")
-        else:
-            raise ReviewPermissionError(f"{method} is not allowed on the review path")
+            return any(p.fullmatch(path) for p in _ALLOWED_GET)
+        return method == "POST" and path in _ALLOWED_POST
+
+    @classmethod
+    def _check_final_url(cls, request: httpx.Request) -> None:
+        if request.url.host not in _LOOPBACK or not cls._allowed(request.method, request.url.path):
+            raise ReviewPermissionError(f"{request.method} {request.url} is not on the review allowlist")
+
+    def _request(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
+        if not self._allowed(method, path):
+            raise ReviewPermissionError(f"{method} {path} is not on the review allowlist")
         return self._http.request(method, path, **kwargs)
 
     def get(self, path: str, params: Optional[dict[str, str]] = None) -> httpx.Response:
@@ -94,8 +104,9 @@ def packet_id_for(case_id: str) -> str:
 
 
 def normalize(value: Any) -> Any:
+    """Blank wall-clock datetimes and drop ``_``-prefixed seed notes (they can state the answer)."""
     if isinstance(value, dict):
-        return {k: normalize(v) for k, v in value.items()}
+        return {k: normalize(v) for k, v in value.items() if not k.startswith("_")}
     if isinstance(value, str) and _DATETIME.match(value):
         return NORMALIZED_TS
     if isinstance(value, list):

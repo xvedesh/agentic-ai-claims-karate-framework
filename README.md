@@ -154,6 +154,7 @@ cd server; npm test                      # 55 tests: thresholds, priority model,
 npm run coverage:unit                    # c8 report in target/coverage/server-unit-lane
 $env:COVERAGE_PORT=3100; npm run coverage:api            # server coverage under the full Karate run
 npm run mutation:smoke -- --lane unit    # 12 seeded regressions; exit 0 only if all are caught
+$env:MUTATION_PORT=3100; npm run mutation:smoke -- --lane karate --expect-survivors M06,M07   # ~10 min
 ```
 
 Before/after numbers and findings: [`docs/quality/coverage-audit.md`](docs/quality/coverage-audit.md).
@@ -220,7 +221,7 @@ Promote worthwhile drafts manually into the canonical feature tree. Details: [`d
 
 1. `python -m tools.cli doctor` — workstation + `/health` (if API up).
 2. `.\scripts\verify.ps1` or `SKIP_DOCKER=1 ./scripts/verify.sh` — **39 / 39** green.
-3. `python -m pytest tools\tests -q` — **40 / 40** tooling unit tests (14 original + 26 for the review eval).
+3. `python -m pytest tools\tests -q` — **73 / 73** tooling unit tests (14 original + 59 for the review eval).
 4. `cd server; npm test` — **55 / 55** rule, priority and payment unit tests (Node 20.19+ or 22.12+).
 
 ## CI

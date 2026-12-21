@@ -1,6 +1,6 @@
 # Claims review eval - deterministic reviewer
 
-- Dataset: `claims-review/v1/cases.v1.jsonl` (20 cases), sha256 `ae2f5e29964a`
+- Dataset: `claims-review/v1/cases.v1.jsonl` (20 cases), sha256 `2f3f4ef6f44b`
 - Snippet catalog sha256 `bb2f9cc2203b`
 - Reviewer: {"kind": "deterministic", "model": null, "note": "template baseline, no model"}
 - **grounded_correct_rate: 20/20 = 100.00%** (Wilson 95% 0.84-1.00). small synthetic dataset: a demo result, not a ranking or a production estimate.

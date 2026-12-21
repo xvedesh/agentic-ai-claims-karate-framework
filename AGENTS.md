@@ -62,13 +62,15 @@ the developer workflow only. Full contract:
 | **Setup Doctor** | `tools/agents/setup_doctor.py` | health check, smoke runner, doc explainer |
 | **Failure Analyzer** | `tools/agents/failure_analyzer.py` | parse reports, categorize failures, propose fixes (never auto-apply) |
 | **Karate Scaffold Generator** | `tools/agents/karate_scaffold.py` | generate draft features from OpenAPI / rules into `generated/` |
+| **Claims Review Eval** | `tools/claims_review/` | explain an existing adjudication from read-only evidence; deterministic gate and versioned eval set ([`docs/ai-claims-review-eval.md`](docs/ai-claims-review-eval.md)) |
 
 Hard invariants for Layer B:
 
 - never replace the deterministic rules engine;
 - never call an LLM during the basic offline demo;
 - never write into `src/test/resources/features/` directly;
-- never auto-apply patches.
+- never auto-apply patches;
+- never let an assistant adjudicate, or call any endpoint that writes, from the review path.
 
 ## 4. Phase gates (Orchestrator pauses for human approval)
 

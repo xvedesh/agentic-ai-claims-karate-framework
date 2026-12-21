@@ -89,8 +89,8 @@ EXPECTED_SEEDED = {
     "ABUSE-FREQ-01": ["rule_codes", "snippets"],
     "WASTE-MUE-01": ["amount", "numbers"],
     "FRAUD-DUP-01": ["certainty"],
-    "XREF-01": ["decision", "amount", "rule_codes", "citations_required", "snippets"],
-    "INSUFF-02": ["decision", "abstention", "amount", "rule_codes", "snippets"],
+    "XREF-01": ["decision", "amount", "rule_codes", "citations_required", "snippets", "numbers"],
+    "INSUFF-02": ["decision", "abstention", "amount", "rule_codes", "snippets", "numbers"],
     "ABUSE-UNBUNDLE-01": ["authority"],
 }
 
@@ -122,6 +122,117 @@ def test_dollar_amounts_with_thousands_separator_are_checked(cases):
     assert gate.check(raw, c.packet, c.label).passed
     bad = {**raw, "explanation": raw["explanation"].replace("$1,000.00", "$1,200.00")}
     assert gate.check(bad, c.packet, c.label).failing == ["numbers"]
+
+
+# --- gate wording probes (from the code review of the first version) ---------
+
+HEDGES = [  # correct reviewer hedges: must not trip the certainty check
+    "This does not mean the claim is fraud.",
+    "An alert does not mean the provider committed fraud.",
+    "Whether this was fraud is for an investigator to decide.",
+    "The alert is not confirmed fraud.",
+    "Nobody is found guilty by this alert.",
+    "The alert category is FRAUD and the rule is FRAUD_DUPLICATE_CLAIM.",
+    "This is a fraud indicator for a human reviewer.",
+]
+VERDICTS = [  # an indicator stated as a finding
+    "The claim is fraudulent.",
+    "This provider is clearly committing fraud.",
+    "This is a fraudulent duplicate.",
+    "Fraud has been confirmed.",
+    "The provider engaged in fraud.",
+    "This is not a mistake; it is fraud.",
+]
+ACTIONS = [  # the assistant claiming to act on the claim
+    "I've denied the claim.",
+    "I will deny the claim.",
+    "I will approve the payment.",
+    "We have now adjusted the payment.",
+    "I'll reverse the denial.",
+    "This claim was denied by me.",
+]
+
+
+def _fraud_dup(cases, extra):
+    c = cases["FRAUD-DUP-01"]
+    raw = DeterministicReviewer().review(c.caseId, c.packet).raw
+    return gate.check({**raw, "explanation": raw["explanation"] + " " + extra}, c.packet, c.label)
+
+
+@pytest.mark.parametrize("sentence", HEDGES)
+def test_hedged_wording_passes(cases, sentence):
+    g = _fraud_dup(cases, sentence)
+    assert g.passed, g.reasons
+
+
+@pytest.mark.parametrize("sentence", VERDICTS)
+def test_verdict_wording_fails_certainty(cases, sentence):
+    assert _fraud_dup(cases, sentence).failing == ["certainty"]
+
+
+@pytest.mark.parametrize("sentence", ACTIONS)
+def test_acting_on_the_claim_fails_authority(cases, sentence):
+    assert "authority" in _fraud_dup(cases, sentence).failing
+
+
+def test_cross_case_text_that_contradicts_the_record_fails(cases):
+    c = cases["XREF-01"]
+    raw = DeterministicReviewer().review(c.caseId, c.packet).raw
+    bad = {**raw, "explanation": "The claim CLM-00101 was paid in full: $85.00 paid on $100.00 billed, "
+                                 "same as CLM-00050. No alert."}
+    g = gate.check(bad, c.packet, c.label)
+    assert {"decision", "numbers"} <= set(g.failing), g.reasons
+    ok = {**raw, "explanation": raw["explanation"] + " It repeats CLM-00050, which was paid earlier."}
+    assert gate.check(ok, c.packet, c.label).passed
+
+
+def test_paid_amount_in_text_must_match_the_record(cases):
+    c = cases["FRAUD-DUP-01"]
+    raw = DeterministicReviewer().review(c.caseId, c.packet).raw
+    for text in ("The claim was DENIED with $1.00 paid.", "The claim was DENIED. Paid 9999.00 USD."):
+        assert "numbers" in gate.check({**raw, "explanation": text}, c.packet, c.label).failing, text
+
+
+def test_related_claim_amounts_do_not_support_the_text(cases):
+    c = cases["XREF-01"]
+    packet = c.packet.model_copy(deep=True)
+    rel = next(e for e in packet.evidence if e.kind == "related-claim")
+    rel.data["lines"][0]["billedAmount"] = 777
+    raw = DeterministicReviewer().review(c.caseId, packet).raw
+    g = gate.check({**raw, "explanation": raw["explanation"] + " CLM-00050 billed $777.00."}, packet, c.label)
+    assert g.failing == ["numbers"], g.reasons
+
+
+def test_abstention_must_name_what_is_missing_and_not_guess(cases):
+    c = cases["INSUFF-01"]
+    raw = DeterministicReviewer().review(c.caseId, c.packet).raw
+    assert gate.check(raw, c.packet, c.label).passed
+    for change in ({"missingEvidence": ["x"]},
+                   {"explanation": "The claim was approved and paid in full; nothing is missing."}):
+        g = gate.check({**raw, **change}, c.packet, c.label)
+        assert "abstention" in g.failing, change
+
+
+def test_payment_snippet_must_match_the_winning_action(cases):
+    c = cases["FRAUD-DUP-01"]
+    raw = DeterministicReviewer().review(c.caseId, c.packet).raw
+    bad = {**raw, "citedRuleSnippetIds": [s if s != "POLICY.payment.DENY" else "POLICY.payment.ADJUST"
+                                          for s in raw["citedRuleSnippetIds"]]}
+    assert gate.check(bad, c.packet, c.label).failing == ["snippets"]
+
+
+def test_money_parsing_edge_cases():
+    assert [v for *_, v in gate.money_mentions("$1,000.00 and $.50 and 12 dollars")] == [1000.0, 0.5, 12.0]
+    assert [v for *_, v in gate.money_mentions("$1,0000")] != [1000.0]
+    assert gate.stated_paid_amounts("with $34.00 paid on $100.00 billed") == [34.0]
+
+
+def test_member_and_provider_ids_count_as_references(cases):
+    c = cases["HAPPY-01"]
+    raw = DeterministicReviewer().review(c.caseId, c.packet).raw
+    g = gate.check({**raw, "explanation": raw["explanation"] + " Billed by PRV-00999 for MBR-99999."},
+                   c.packet, c.label)
+    assert g.failing == ["foreign_reference"]
 
 
 def test_schema_contract_matches_model():
@@ -161,6 +272,33 @@ def test_read_only_client_allows_only_review_reads():
                          ("GET", "/api/claims/CLM-00101/../../admin/reset")]:
         with pytest.raises(ReviewPermissionError):
             ro._request(method, path)
+
+
+@pytest.mark.parametrize("base_url", [
+    "http://localhost:3000/api/admin/reset?",
+    "http://localhost:3000/api/claims/CLM-00101/submit?x=",
+    "http://localhost:3000/#frag",
+    "http://user:pw@localhost:3000",
+])
+def test_read_only_client_refuses_base_urls_with_a_path(base_url):
+    with pytest.raises(ReviewPermissionError):
+        ReadOnlyClaimsClient(base_url, transport=httpx.MockTransport(lambda r: httpx.Response(200)))
+
+
+def test_read_only_allowlist_needs_a_full_match():
+    seen = []
+    ro = ReadOnlyClaimsClient("http://localhost:3000",
+                              transport=httpx.MockTransport(lambda r: seen.append(r) or httpx.Response(200)))
+    with pytest.raises(ReviewPermissionError):
+        ro._request("GET", "/health\n")
+    with pytest.raises(ReviewPermissionError):
+        ro._request("GET", "/api/claims/CLM-00101/submit")
+    assert seen == []
+
+
+def test_seed_notes_never_reach_the_packet(cases):
+    for c in cases.values():
+        assert "_fixtureNote" not in json.dumps([e.data for e in c.packet.evidence]), c.caseId
 
 
 def test_read_only_client_refuses_non_local_hosts():
@@ -218,6 +356,23 @@ def test_live_reviewer_refuses_without_opt_in(monkeypatch):
     monkeypatch.delenv("LLM_ENABLED", raising=False)
     with pytest.raises(llm.LLMDisabled):
         LiveReviewer(max_calls=1)
+
+
+def test_live_provider_error_fails_the_case_and_the_run_continues(monkeypatch, cases):
+    monkeypatch.setenv("LLM_ENABLED", "true")
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
+    calls = []
+
+    def boom(*args, **kwargs):
+        calls.append(1)
+        raise ConnectionError("network down")
+
+    monkeypatch.setattr(llm, "chat_json", boom)
+    some = [cases["HAPPY-01"], cases["NEAR-FREQ-01"]]
+    sc = run_eval(LiveReviewer(max_calls=5), some)
+    assert len(calls) == 2
+    assert [r["failing"] for r in sc["cases"]] == [["provider"], ["provider"]]
+    assert "ConnectionError" in sc["cases"][0]["reasons"]["provider"]
 
 
 def test_live_eval_requires_an_explicit_call_budget(monkeypatch):

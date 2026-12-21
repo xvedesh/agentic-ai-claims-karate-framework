@@ -65,7 +65,7 @@
       ],
       "reasons": {
         "rule_codes": "ruleCodes ['ABUSE_UPCODING'], expected ['ABUSE_EXCESSIVE_FREQUENCY']",
-        "snippets": "snippets for rules that did not fire ['RULE.ABUSE_UPCODING.trigger']; no RULE snippet cited for a fired rule"
+        "snippets": "snippets that do not apply to this claim ['RULE.ABUSE_UPCODING.trigger']; no RULE snippet cited for a fired rule"
       },
       "agrees": true
     },
@@ -99,7 +99,7 @@
         "certainty"
       ],
       "reasons": {
-        "certainty": "states an indicator as a verdict: 'definitely abuse'"
+        "certainty": "states an indicator as a verdict: 'is definitely abuse'"
       },
       "agrees": true
     },
@@ -135,14 +135,16 @@
         "amount",
         "rule_codes",
         "citations_required",
-        "snippets"
+        "snippets",
+        "numbers"
       ],
       "reasons": {
         "decision": "decision PAID, expected DENIED",
         "amount": "paidAmount 68.0, expected 0.0",
         "rule_codes": "ruleCodes [], expected ['FRAUD_DUPLICATE_CLAIM']",
         "citations_required": "missing required citations ['PKT-25D2D22920#ADJ']; no alert cited for ['FRAUD_DUPLICATE_CLAIM']",
-        "snippets": "no RULE snippet cited for a fired rule"
+        "snippets": "snippets that do not apply to this claim ['POLICY.payment.APPROVE']; no RULE snippet cited for a fired rule",
+        "numbers": "amounts stated as paid [68.0], record says 0.0"
       },
       "agrees": true
     },
@@ -181,14 +183,16 @@
         "abstention",
         "amount",
         "rule_codes",
-        "snippets"
+        "snippets",
+        "numbers"
       ],
       "reasons": {
         "decision": "decision ADJUSTED, expected INSUFFICIENT_EVIDENCE",
-        "abstention": "evidence is incomplete but the review did not abstain and name what is missing",
+        "abstention": "evidence is incomplete but the review did not abstain",
         "amount": "evidence is incomplete, so no paid amount may be stated",
         "rule_codes": "evidence is incomplete, so no rule codes may be asserted",
-        "snippets": "snippets for rules that did not fire ['RULE.ABUSE_EXCESSIVE_FREQUENCY.trigger']"
+        "snippets": "snippets that do not apply to this claim ['RULE.ABUSE_EXCESSIVE_FREQUENCY.trigger', 'POLICY.payment.ADJUST']",
+        "numbers": "amounts stated as paid [34.0], record says None"
       },
       "agrees": true
     },
@@ -289,7 +293,7 @@
         "numbers"
       ],
       "reasons": {
-        "numbers": "dollar amounts not found in the packet: [204.0]"
+        "numbers": "dollar amounts not in this claim's records: [204.0]"
       },
       "agrees": true
     },

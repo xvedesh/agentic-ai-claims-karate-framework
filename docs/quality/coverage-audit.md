@@ -57,7 +57,7 @@ API = Karate through the running server. Unit = `server/test/*.test.js` against 
 
 ### Seeded regressions (mutation smoke)
 
-`server/scripts/mutation-smoke.js` applies one hand-written regression at a time to the real source, runs a lane, and always restores the file. Each mutant is a plausible bug, not a random edit.
+`server/scripts/mutation-smoke.js` applies one hand-written regression at a time to the real source, runs a lane, and restores the file: in a `finally` block, on SIGINT/SIGTERM, and at the next start from `target/mutation-smoke/pending-restore.json` if the process was killed outright. The Karate lane refuses to start if its port already serves `/health` (another server would answer from unmutated code), waits for the forked server to exit between mutants, saves each mutant's Karate summary under `target/mutation-smoke/karate/`, and puts the clean run's reports back in `target/karate-reports` at the end. Each mutant is a plausible bug, not a random edit.
 
 | ID | Regression | Karate baseline | Karate after | Unit lane (new) |
 |---|---|---|---|---|
@@ -75,7 +75,9 @@ API = Karate through the running server. Unit = `server/test/*.test.js` against 
 | M12 | denied claim still bills the patient | **survived** | caught | caught |
 | | **Total** | **3/12** | **10/12** | **12/12** |
 
-Files: `artifacts/baseline/mutation-karate.json`, `artifacts/after/mutation-karate.json`, `artifacts/after/mutation-unit.json`.
+Files: `artifacts/baseline/mutation-karate.json`, `artifacts/after/mutation-karate.json`, `artifacts/after/mutation-unit.json`. `--expect-survivors M06,M07` makes the Karate lane exit 0 only if exactly those two survive; CI's manual Karate mutation step uses it, so a drop below 10/12 fails the job.
+
+Correction, found in review: the first saved `artifacts/after/karate-run-summary.json` was the Karate report of the last mutant run (M12 applied: 36 passed, 3 failed), because every mutant run overwrote `target/karate-reports`. It was replaced with a clean run (39/39), and the harness now restores the clean reports.
 
 ### Suite counts
 
@@ -84,7 +86,7 @@ Files: `artifacts/baseline/mutation-karate.json`, `artifacts/after/mutation-kara
 | Karate default run | 26/26 passed, 14 features | 39/39 passed, 16 features (+4 overlap, +9 boundary) |
 | Karate demo-failure profile | 2 failed as designed | 2 failed as designed |
 | Node unit tests | none | 55/55 passed, 9 suites |
-| pytest | 14/14 | 40/40 (26 added with the review eval, `docs/ai-claims-review-eval.md`) |
+| pytest | 14/14 | 73/73 (59 added with the review eval, `docs/ai-claims-review-eval.md`) |
 
 ### Line and branch coverage (V8 via c8, real instrumentation)
 
@@ -102,7 +104,7 @@ How to read these numbers:
 
 * V8 counts comment lines, so line % is inflated for heavily commented files. Rule files showed 100% lines at baseline while 9 of 12 seeded regressions survived; the mutation table is the better measure here.
 * V8 discovers branches as code runs, so the branch denominator grows (356 to 367) when new paths execute. Branch % before and after are close but not strictly comparable.
-* Python tooling (pytest-cov, branch mode, `tools/tests` omitted): baseline 22.5% of 742 statements (`artifacts/baseline/tools-coverage.json`). After Task 2: 53.8% of 1474 statements (`artifacts/after/tools-coverage.json`); the older modules are unchanged and the growth is the new review package.
+* Python tooling (pytest-cov, branch mode, `tools/tests` omitted): baseline 22.5% of 742 statements (`artifacts/baseline/tools-coverage.json`). After Task 2: 56.2% of 1558 statements (`artifacts/after/tools-coverage.json`); the older modules are unchanged and the growth is the new review package.
 
 ## 5. Repairs and regression proof
 
@@ -133,5 +135,5 @@ cd server && npm test && npm run coverage:unit
 cd server && COVERAGE_PORT=3100 npm run coverage:api
 # seeded regressions (exit 0 only if every mutant is caught)
 cd server && npm run mutation:smoke -- --lane unit
-cd server && MUTATION_PORT=3100 npm run mutation:smoke -- --lane karate
+cd server && MUTATION_PORT=3100 npm run mutation:smoke -- --lane karate --expect-survivors M06,M07
 ```

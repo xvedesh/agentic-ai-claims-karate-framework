@@ -29,7 +29,15 @@ python -m tools.cli propose-fix --emit-patches  # plus advisory diff stubs in re
 python -m tools.cli scaffold from-openapi --tag claims
 python -m tools.cli scaffold from-rule --rule FRAUD_DUPLICATE_CLAIM
 python -m tools.cli scaffold suggest         # writes reports/test-generation-plan.md
+
+python -m tools.cli review-eval --reviewer deterministic       # offline, 20 cases, exit 0
+python -m tools.cli review-eval --reviewer replay --replay evals/claims-review/v1/seeded-bad-explanations.v1.jsonl  # exit 1 by design
+python -m tools.cli review-gate-check                          # meta-eval of the gate itself
+python -m tools.cli review-capture --check                     # needs the API: dataset drift check
+python -m tools.cli review CLM-00101                           # needs the API: explain one adjudicated claim
 ```
+
+Review eval design, dataset and lanes: [`docs/ai-claims-review-eval.md`](../docs/ai-claims-review-eval.md).
 
 Run the unit tests for the tooling itself:
 

@@ -119,10 +119,12 @@ jobs:
         working-directory: server
         run: COVERAGE_PORT=3101 npm run coverage:api
 
+      # M06/M07 need a tier-2 procedure the code table does not have (coverage-audit F11),
+      # so they survive this lane by construction; any other survivor fails the job.
       - name: Seeded regressions, Karate lane (manual runs only)
         if: github.event_name == 'workflow_dispatch' && inputs.karate_mutation
         working-directory: server
-        run: MUTATION_PORT=3102 npm run mutation:smoke -- --lane karate || true
+        run: MUTATION_PORT=3102 npm run mutation:smoke -- --lane karate --expect-survivors M06,M07
 
       - name: Upload quality artifacts
         if: always()
@@ -134,6 +136,7 @@ jobs:
             target/karate-reports/karate-summary-json.txt
             target/coverage/**/coverage-summary.json
             target/mutation-smoke/*.json
+            target/mutation-smoke/karate/*.json
             reports/claims-review/
             reports/pytest-junit.xml
             /tmp/claims-api.log

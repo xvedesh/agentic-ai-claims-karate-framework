@@ -5,13 +5,17 @@
  *
  * Plants one known business regression at a time in the real source, runs a
  * test lane, and records whether the lane caught it. The source file is always
- * restored, even if the lane crashes. This is a quality-of-tests check, kept
- * separate from the normal suite.
+ * restored: in a finally block, on SIGINT/SIGTERM, and at the next start from a
+ * backup file if the process was killed outright. The Karate lane keeps the clean
+ * run's reports in target/karate-reports; each mutant's summary is saved under
+ * target/mutation-smoke/karate/. This is a quality-of-tests check, kept separate
+ * from the normal suite.
  *
  *   cd server && npm run mutation:smoke                 # unit lane (node:test), ~5 s
  *   cd server && npm run mutation:smoke -- --lane karate # Karate API lane, ~30 s per mutant
  *
- * Exit code: 0 only if every mutant was caught ("killed").
+ * Exit code: 0 only if every mutant was caught ("killed"), or, with
+ * --expect-survivors M06,M07, if exactly those mutants survived.
  * Results: ../target/mutation-smoke/<lane>.json
  * Karate lane port: MUTATION_PORT, else PORT, else 3000.
  */
@@ -23,6 +27,50 @@ const path = require('node:path');
 
 const serverDir = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(serverDir, '..');
+const outDir = path.join(repoRoot, 'target', 'mutation-smoke');
+const backupFile = path.join(outDir, 'pending-restore.json');
+const REPORT_DIRS = ['karate-reports', 'surefire-reports'];
+
+let pending = null; // { file, original } while a mutant is in the source
+
+function writeBackup(file, original) {
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(backupFile, JSON.stringify({ file, original }));
+  pending = { file, original };
+}
+
+function restorePending() {
+  if (pending) {
+    fs.writeFileSync(pending.file, pending.original);
+    pending = null;
+  }
+  fs.rmSync(backupFile, { force: true });
+}
+
+function recoverFromEarlierRun() {
+  if (!fs.existsSync(backupFile)) return;
+  const { file, original } = JSON.parse(fs.readFileSync(backupFile, 'utf8'));
+  fs.writeFileSync(file, original);
+  fs.rmSync(backupFile, { force: true });
+  console.error(`[mutation] restored ${path.relative(repoRoot, file)} left mutated by an interrupted run`);
+}
+
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+  process.on(sig, () => {
+    restorePending();
+    console.error(`[mutation] ${sig}: source restored, exiting`);
+    process.exit(130);
+  });
+}
+
+function copyReports(fromRoot, toRoot) {
+  for (const d of REPORT_DIRS) {
+    const from = path.join(fromRoot, d);
+    if (!fs.existsSync(from)) continue;
+    fs.rmSync(path.join(toRoot, d), { recursive: true, force: true });
+    fs.cpSync(from, path.join(toRoot, d), { recursive: true });
+  }
+}
 
 const MUTANTS = [
   { id: 'M01', file: 'rules/waste-medically-unlikely-units.js', from: '(line.units || 0) <= limit', to: '(line.units || 0) < limit', regression: 'MUE limit becomes exclusive (units == limit fires)' },
@@ -42,7 +90,9 @@ const MUTANTS = [
 function parseArgs(argv) {
   const lane = argv.includes('--lane') ? argv[argv.indexOf('--lane') + 1] : 'unit';
   if (!['unit', 'karate'].includes(lane)) throw new Error(`unknown lane ${lane}`);
-  return { lane };
+  const i = argv.indexOf('--expect-survivors');
+  const expectSurvivors = i >= 0 ? argv[i + 1].split(',').filter(Boolean).sort() : [];
+  return { lane, expectSurvivors };
 }
 
 function runUnitLane() {
@@ -65,12 +115,18 @@ function health(port) {
   });
 }
 
-async function runKarateLane() {
+async function runKarateLane(mutantId) {
   const port = process.env.MUTATION_PORT || process.env.PORT || '3000';
+  if (await health(port)) {
+    // Another server would answer the tests from unmutated code, so every mutant would "survive".
+    throw new Error(`port ${port} already serves /health; stop that server or set MUTATION_PORT`);
+  }
   const child = fork(path.join(serverDir, 'index.js'), [], { cwd: serverDir, env: { ...process.env, PORT: port }, stdio: 'ignore' });
+  const exited = new Promise((resolve) => child.once('exit', resolve));
   try {
     const until = Date.now() + 30000;
     while (!(await health(port))) {
+      if (child.exitCode !== null) return { exitCode: 2, detail: `server exited with code ${child.exitCode}` };
       if (Date.now() > until) return { exitCode: 2, detail: 'server not healthy' };
       await new Promise((r) => setTimeout(r, 250));
     }
@@ -86,28 +142,44 @@ async function runKarateLane() {
         : spawnSync(path.join(repoRoot, 'mvnw'), ['-B', '-q', 'test'], opts);
     fs.closeSync(log);
     let detail = '';
+    const summaryFile = path.join(repoRoot, 'target', 'karate-reports', 'karate-summary-json.txt');
     try {
-      const s = JSON.parse(fs.readFileSync(path.join(repoRoot, 'target', 'karate-reports', 'karate-summary-json.txt'), 'utf8'));
+      const s = JSON.parse(fs.readFileSync(summaryFile, 'utf8'));
       detail = `karate passed=${s.scenariosPassed} failed=${s.scenariosfailed}`;
+      const perMutant = path.join(outDir, 'karate');
+      fs.mkdirSync(perMutant, { recursive: true });
+      fs.copyFileSync(summaryFile, path.join(perMutant, `${mutantId}-summary.json`));
     } catch (_) {
       detail = 'no karate summary';
     }
     return { exitCode: r.status, detail };
   } finally {
     child.kill();
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))]);
   }
 }
 
 async function main() {
-  const { lane } = parseArgs(process.argv.slice(2));
+  const { lane, expectSurvivors } = parseArgs(process.argv.slice(2));
+  recoverFromEarlierRun();
   const runLane = lane === 'unit' ? async () => runUnitLane() : runKarateLane;
 
-  const sanity = await runLane();
+  const sanity = await runLane('clean');
   if (sanity.exitCode !== 0) {
     console.error(`[mutation] the ${lane} lane is not green on unmodified code (${sanity.detail}); aborting.`);
     process.exit(2);
   }
+  // Keep the clean run's reports; mutant runs overwrite target/karate-reports.
+  const cleanCopy = path.join(outDir, 'clean-reports');
+  if (lane === 'karate') copyReports(path.join(repoRoot, 'target'), cleanCopy);
+  try {
+    await runMutants(lane, runLane, expectSurvivors);
+  } finally {
+    if (lane === 'karate') copyReports(cleanCopy, path.join(repoRoot, 'target'));
+  }
+}
 
+async function runMutants(lane, runLane, expectSurvivors) {
   const results = [];
   for (const m of MUTANTS) {
     const file = path.join(serverDir, m.file);
@@ -122,12 +194,13 @@ async function main() {
       console.log(`${m.id} INVALID  ${m.regression}  (pattern found ${occurrences} times)`);
       continue;
     }
+    writeBackup(file, original);
     fs.writeFileSync(file, original.replace(from, to));
     try {
-      const outcome = await runLane();
+      const outcome = await runLane(m.id);
       results.push({ ...m, status: outcome.exitCode === 0 ? 'SURVIVED' : 'KILLED', detail: outcome.detail });
     } finally {
-      fs.writeFileSync(file, original);
+      restorePending();
     }
     const last = results[results.length - 1];
     console.log(`${last.id} ${last.status.padEnd(8)} ${m.regression}  (${last.detail})`);
@@ -135,14 +208,19 @@ async function main() {
 
   const killed = results.filter((r) => r.status === 'KILLED').length;
   const summary = { lane, mutants: results.length, killed, survived: results.filter((r) => r.status === 'SURVIVED').length, invalid: results.filter((r) => r.status === 'INVALID').length, results };
-  const outDir = path.join(repoRoot, 'target', 'mutation-smoke');
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, `${lane}.json`), JSON.stringify(summary, null, 2));
   console.log(`[mutation] lane=${lane} killed ${killed}/${results.length}`);
-  process.exit(killed === results.length ? 0 : 1);
+  const survivors = results.filter((r) => r.status !== 'KILLED').map((r) => r.id).sort();
+  const ok = survivors.join(',') === expectSurvivors.join(',');
+  if (!ok && expectSurvivors.length) {
+    console.error(`[mutation] expected survivors [${expectSurvivors}] but got [${survivors}]`);
+  }
+  process.exitCode = ok ? 0 : 1;
 }
 
 main().catch((err) => {
-  console.error(err);
-  process.exit(1);
+  restorePending();
+  console.error(`[mutation] ${err.message || err}`);
+  process.exit(2);
 });

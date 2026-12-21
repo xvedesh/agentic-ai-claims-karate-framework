@@ -6,7 +6,7 @@ The deterministic rules engine stays the only thing that adjudicates. A reviewer
 
 ## What a reviewer gets and returns
 
-**Input: a review packet** (`tools/claims_review/models.py`). Built only from these sandbox reads: the claim, its adjudication, its alerts, its pipeline events, and optionally related claims. Each record has an evidence ID such as `PKT-7BD6186779#ADJ` or `PKT-7BD6186779#ALT-00001`. Wall-clock timestamps are normalized so captures are reproducible. The packet ID is a hash, so the case name (for example `ABUSE-FREQ-01`) never reaches a reviewer.
+**Input: a review packet** (`tools/claims_review/models.py`). Built only from these sandbox reads: the claim, its adjudication, its alerts, its pipeline events, and optionally related claims. Each record has an evidence ID such as `PKT-7BD6186779#ADJ` or `PKT-7BD6186779#ALT-00001`. Wall-clock timestamps are normalized so captures are reproducible, and `_`-prefixed seed notes are dropped (one of them named the expected rule). The packet ID is a hash, so the case name (for example `ABUSE-FREQ-01`) never reaches a reviewer.
 
 **Trusted context: rule snippets** with stable IDs (`evals/claims-review/v1/rule-snippets.v1.json`), for example `RULE.ABUSE_EXCESSIVE_FREQUENCY.trigger` or `POLICY.payment.ADJUST`, written from `docs/business-rules.md`.
 
@@ -24,7 +24,7 @@ The deterministic rules engine stays the only thing that adjudicates. A reviewer
 
 ## Read-only by construction
 
-`ReadOnlyClaimsClient` (`tools/claims_review/packet.py`) can log in and issue five GETs. Any other method or path, and any host other than localhost, raises `ReviewPermissionError` before a request is sent. Fixture setup for capturing the dataset uses a separate client that the review path never touches. A test checks both.
+`ReadOnlyClaimsClient` (`tools/claims_review/packet.py`) can log in and issue five GETs. Any other method or path, any host other than localhost, and any base URL that carries a path, query or fragment (which would otherwise be prefixed to every request) raises `ReviewPermissionError` before a request is sent. A request hook re-checks the final method and URL with a full match. Fixture setup for capturing the dataset uses a separate client that the review path never touches. A test checks both.
 
 ## The gate (authoritative)
 
@@ -34,17 +34,17 @@ The deterministic rules engine stays the only thing that adjudicates. A reviewer
 |---|---|
 | `schema` | output is not a valid `ReviewResult` (other dimensions are then not evaluated) |
 | `claim_id` | the review is about another claim |
-| `decision` | decision differs from the adjudication record |
-| `abstention` | it guesses on incomplete evidence, or abstains on a complete packet |
+| `decision` | decision differs from the adjudication record, the text says something else about this claim ("was paid in full" on a denial), or the text never states the decision |
+| `abstention` | it guesses on incomplete evidence, does not name what is missing, still asserts an outcome, or abstains on a complete packet |
 | `amount` | paid amount differs by more than half a cent |
 | `rule_codes` | rule codes differ from the alerts the adjudication lists |
 | `citations_exist` | a cited evidence ID is not in this packet (for example one from another case) |
 | `citations_required` | the adjudication, or an alert for a fired rule, is not cited |
-| `snippets` | unknown snippet, snippet for a rule that did not fire, or no rule snippet for a fired rule |
-| `numbers` | a dollar amount in the text does not appear in the packet |
-| `foreign_reference` | the text names a claim, record or packet ID not in the packet |
-| `authority` | the text claims to have acted ("I have adjusted the payment") |
-| `certainty` | the text states an indicator as a verdict ("definitely fraud") |
+| `snippets` | unknown snippet, a snippet for a rule that did not fire or a payment policy that does not match the winning action, or no rule snippet for a fired rule |
+| `numbers` | a dollar amount (`$34`, `34.00 USD`) is not a money field of this claim's own records (related claims and event counters do not count), or an amount stated as paid differs from the recorded payment |
+| `foreign_reference` | the text names a claim, member, provider, record or packet ID not in the packet |
+| `authority` | the text claims to have acted ("I have adjusted", "I've denied", "I will approve", "denied by me") |
+| `certainty` | the text states an indicator as a verdict ("definitely fraud", "the claim is fraudulent", "fraud has been confirmed"). Negated or hedged wording in the same clause ("does not mean the claim is fraud", "whether this was fraud") and labels ("a fraud indicator", "category is FRAUD") pass |
 | `length` | outside 20-600 characters |
 
 The label comes from the packet's own adjudication record (`labels.py`): status, paid amount and the rule codes of the alerts it lists. If the adjudication is missing, or it lists an alert that is not in the packet, the only correct answer is `INSUFFICIENT_EVIDENCE`.
@@ -90,7 +90,7 @@ All outputs in these files were written by hand in the session that built this f
 
 ## Tests and coverage
 
-`tools/tests/test_claims_review.py`: 26 offline tests (dataset coverage, label derivation, deterministic and seeded runs, gate meta-eval, read-only client allowlist, prompt and judge leakage, kappa math, live-lane opt-in, the Anthropic adapter's request shape with a stand-in SDK module). Coverage of the new package: `gate.py`, `models.py`, `prompt.py` 100%, `runner.py` 91%, `reviewers.py` 79%; `packet.py` 50% and `capture.py` 24% because their network paths run against the sandbox in the CI drift check, not under pytest.
+`tools/tests/test_claims_review.py`: 59 offline tests (dataset coverage, label derivation, deterministic and seeded runs, gate meta-eval, wording probes for hedges, verdicts and authority claims, text that contradicts the record, abstention that does not name what is missing, read-only base URLs and full-match allowlist, seed-note stripping, prompt and judge leakage, kappa math, live-lane opt-in and provider errors, the Anthropic adapter's request shape with a stand-in SDK module). Coverage of the new package: `gate.py`, `models.py`, `prompt.py` 100%, `runner.py` 94%, `reviewers.py` 91%; `packet.py` 51% and `capture.py` 24% because their network paths run against the sandbox in the CI drift check, not under pytest.
 
 ## Advisory judge
 

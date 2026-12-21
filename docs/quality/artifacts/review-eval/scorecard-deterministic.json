@@ -1,10 +1,10 @@
 {
   "scorecardVersion": "1",
-  "generatedAt": "2026-12-21T14:37:02+00:00",
+  "generatedAt": "2026-12-21T14:58:30+00:00",
   "dataset": {
     "version": "claims-review/v1",
     "path": "claims-review/v1/cases.v1.jsonl",
-    "sha256": "ae2f5e29964ae8c147a7abfdbcb2b34f3867694acee6c01727d5b30655320e79",
+    "sha256": "2f3f4ef6f44bd380d54407ca1f3a3aaf11076e49378d3228eab7ac6010a1b0d9",
     "cases": 20
   },
   "snippetCatalog": {
@@ -78,7 +78,7 @@
   },
   "failingDimensions": {},
   "runtime": {
-    "seconds": 0.003,
+    "seconds": 0.017,
     "liveCalls": 0,
     "inputTokens": null,
     "outputTokens": null
