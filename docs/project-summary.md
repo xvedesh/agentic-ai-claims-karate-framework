@@ -7,7 +7,7 @@ Synthetic data only; no PHI; not production X12.
 
 Deterministic **Node/Express** API simulates claim intake, validation, nine
 **fraud / abuse / waste** rules, and 835-like adjudication. **Karate**
-locks the contract (26 scenarios on the default profile). A small **Python
+locks the contract (39 scenarios on the default profile). A small **Python
 CLI** helps with setup checks, failure triage, and draft test scaffolding —
 **offline by default**; LLMs never adjudicate claims.
 
@@ -25,7 +25,7 @@ CLI** helps with setup checks, failure triage, and draft test scaffolding —
 
 | Metric | Value |
 |--------|------|
-| Default Karate scenarios | **26 / 26** green |
+| Default Karate scenarios | **39 / 39** green |
 | FWA rule codes (catalog) | **9** |
 | Python tooling unit tests | **14** (`python -m pytest tools/tests -q`) |
 | OpenAPI version | **0.4.0** |

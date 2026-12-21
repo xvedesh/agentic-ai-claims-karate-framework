@@ -1,6 +1,6 @@
 # Test Strategy
 
-> Status: Phase 4 — MVP Karate suite delivered (26/26 green).
+> Status: Phase 4 MVP suite (26/26 at `ef47817`), extended by the coverage audit to 39/39 green.
 > Owner: Karate SDET Agent.
 
 ## Stack

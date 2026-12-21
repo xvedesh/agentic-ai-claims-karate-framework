@@ -15,7 +15,7 @@
    persisted alerts when fraud / abuse / waste rules fire.
 2. **Karate API automation** — One Maven runner (`ClaimsKarateRunner`) drives
    Gherkin-readable features under `src/test/resources/features/`. Default
-   profile is **26 / 26 green**; aggregate HTML lives in
+   profile is **39 / 39 green**; aggregate HTML lives in
    `target/karate-reports/karate-summary.html`.
 3. **Fraud / abuse / waste** — Nine catalogued rules (`docs/business-rules.md`)
    with a deterministic priority model (`winningAction`). Tests assert
@@ -92,7 +92,7 @@ Run these **after** the API is healthy (`/health` = 200).
 |---|------|---------|------------------|
 | 1 | Setup Doctor | `python -m tools.cli doctor` | Green checks; `reports/doctor-report.md` (gitignored) |
 | 2 | Smoke slice | `python -m tools.cli run-smoke` **or** `.\mvnw.cmd test "-Dkarate.options=--tags @smoke"` | 1 scenario green |
-| 3 | Full regression (optional if short on time) | `.\mvnw.cmd test` | 26 / 26 green |
+| 3 | Full regression (optional if short on time) | `.\mvnw.cmd test` | 39 / 39 green |
 | 4 | Intentional failures | `.\mvnw.cmd test "-Dkarate.options=--tags @demo-failure"` | ≥ 2 failures **by design** |
 | 5 | Failure Analyzer | `python -m tools.cli analyze` | `reports/ai-failure-analysis.{md,json,html}` |
 | 6 | Open HTML triage | Windows: `start .\reports\ai-failure-analysis.html` — macOS: `open reports/ai-failure-analysis.html` — Linux: `xdg-open reports/ai-failure-analysis.html` | Categories include `INTENTIONAL_DEMO` for `_demo/` features |

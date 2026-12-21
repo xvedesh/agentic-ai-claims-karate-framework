@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end verification: API up (Docker or existing) + full Karate suite (26/26).
+# End-to-end verification: API up (Docker or existing) + full Karate suite (39/39).
 #
 # Usage:
 #   ./scripts/verify.sh              # docker compose up, mvnw test, docker compose down
