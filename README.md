@@ -145,7 +145,7 @@ python -m tools.cli review CLM-00101 --base-url http://localhost:3000   # explai
 python -m tools.cli review-capture --check --base-url http://localhost:3000   # dataset drift check
 ```
 
-No model and no key are needed for these. The live-model lane and the advisory judge are opt-in (`LLM_ENABLED=true`, an explicit `--max-calls`) and have not been run. Details: [`docs/ai-claims-review-eval.md`](docs/ai-claims-review-eval.md).
+No model and no key are needed for these. The live-model lane and the advisory judge are opt-in (`LLM_ENABLED=true`, an explicit `--max-calls`). The live lane has had one capped run of `claude-opus-5-5` on 2026-12-21 (20 calls, one trial), which scored 16/20 ([scorecard](docs/quality/artifacts/review-eval/scorecard-live-opus-5-5.md)); the judge has not been run. Details: [`docs/ai-claims-review-eval.md`](docs/ai-claims-review-eval.md).
 
 ## Server unit tests, coverage and seeded regressions
 

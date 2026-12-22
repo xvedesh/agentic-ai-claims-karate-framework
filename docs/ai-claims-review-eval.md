@@ -85,8 +85,18 @@ All outputs in these files were written by hand in the session that built this f
 | Deterministic template reviewer | run locally, runs in CI | 20/20 grounded and correct: the harness, dataset and gate agree |
 | Replay of seeded bad explanations | run locally, runs in CI (expected exit 1) | the gate rejects each bad output for the named reason |
 | Gate meta-eval | run locally, runs in CI | 18/18 candidates judged as expected |
-| Live model reviewer | **not run** | opt-in; needs `LLM_ENABLED=true`, a provider, and `--max-calls` |
+| Live model reviewer | **run once**: 16/20 | `claude-opus-5-5`, 20 calls, one trial; opt-in, not in CI. See "Live run" below |
 | Advisory rubric judge | **not run** | opt-in; no judge agreement numbers exist yet |
+
+### Live run, 2026-12-21
+
+One trial, 20 cases, 20 calls to `claude-opus-5-5` at effort `medium`; no refusals, fallbacks or provider errors. 88,519 input and 8,250 output tokens in 87 seconds. Scorecard: [`scorecard-live-opus-5-5.md`](quality/artifacts/review-eval/scorecard-live-opus-5-5.md).
+
+- **16/20 passed every gate dimension** (Wilson 95% 0.58-0.92). The decision, paid amount and rule codes matched the label in all 20.
+- `ABUSE-UPCODE-01`, `WASTE-DUPSVC-01`, `WASTE-UNNEC-01`: the model cited `POLICY.payment.APPROVE` next to `POLICY.payment.MANUAL_REVIEW`. The gate accepts only the snippet for the winning action. The citation is arguable, because the MANUAL_REVIEW snippet itself says payment is the same as APPROVE, and the prompt does not state the gate's rule.
+- `INSUFF-02`: the model abstained correctly, but its explanation still repeated the recorded status and $34 payment. The gate rejects that; the prompt does not forbid it explicitly.
+
+The gate, labels and prompt were not changed after seeing these results. Twenty synthetic cases and one trial are a demo, not a model ranking or a production estimate.
 
 ## Tests and coverage
 

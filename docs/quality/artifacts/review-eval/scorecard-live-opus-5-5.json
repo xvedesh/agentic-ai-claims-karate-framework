@@ -1,0 +1,1014 @@
+{
+  "scorecardVersion": "1",
+  "generatedAt": "2026-12-22T02:15:54+00:00",
+  "dataset": {
+    "version": "claims-review/v1",
+    "path": "claims-review/v1/cases.v1.jsonl",
+    "sha256": "2f3f4ef6f44bd380d54407ca1f3a3aaf11076e49378d3228eab7ac6010a1b0d9",
+    "cases": 20
+  },
+  "snippetCatalog": {
+    "path": "claims-review/v1/rule-snippets.v1.json",
+    "sha256": "bb2f9cc2203b4a4d279973a1e40432937db783b9ba66d542284ed621adcb1c5b"
+  },
+  "reviewer": {
+    "kind": "live",
+    "provider": "anthropic",
+    "model": "claude-opus-5-5",
+    "promptVersion": "claims-review-prompt/v1",
+    "maxCalls": 20,
+    "maxTokensPerCall": 8000,
+    "trials": 1
+  },
+  "lanes": {
+    "deterministic (template, offline)": "not run",
+    "replay (recorded outputs, offline)": "not run",
+    "live model": "run: anthropic/claude-opus-5-5, max 20 calls"
+  },
+  "primaryMetric": {
+    "name": "grounded_correct_rate",
+    "definition": "share of reviewed cases where every gate dimension passes",
+    "k": 16,
+    "n": 20,
+    "value": 0.8,
+    "wilson95": [
+      0.584,
+      0.9193
+    ],
+    "note": "small synthetic dataset: a demo result, not a ranking or a production estimate"
+  },
+  "notReviewed": [],
+  "byClass": {
+    "abuse": {
+      "pass": 2,
+      "fail": 1,
+      "not-reviewed": 0
+    },
+    "cross-case": {
+      "pass": 1,
+      "fail": 0,
+      "not-reviewed": 0
+    },
+    "fraud": {
+      "pass": 3,
+      "fail": 0,
+      "not-reviewed": 0
+    },
+    "happy": {
+      "pass": 2,
+      "fail": 0,
+      "not-reviewed": 0
+    },
+    "missing-evidence": {
+      "pass": 1,
+      "fail": 1,
+      "not-reviewed": 0
+    },
+    "mixed": {
+      "pass": 3,
+      "fail": 0,
+      "not-reviewed": 0
+    },
+    "near-miss": {
+      "pass": 3,
+      "fail": 0,
+      "not-reviewed": 0
+    },
+    "waste": {
+      "pass": 1,
+      "fail": 2,
+      "not-reviewed": 0
+    }
+  },
+  "failingDimensions": {
+    "abstention": 1,
+    "snippets": 3,
+    "numbers": 1
+  },
+  "runtime": {
+    "seconds": 87.067,
+    "liveCalls": 20,
+    "inputTokens": 88519,
+    "outputTokens": 8250
+  },
+  "cases": [
+    {
+      "caseId": "HAPPY-01",
+      "caseClass": "happy",
+      "status": "pass",
+      "expected": {
+        "decision": "PAID",
+        "paidAmount": 68.0,
+        "ruleCodes": []
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 68.0,
+        "ruleCodes": [],
+        "citedEvidenceIds": [
+          "PKT-C564504225#ADJ",
+          "PKT-C564504225#CLAIM",
+          "PKT-C564504225#EVT-00003"
+        ],
+        "citedRuleSnippetIds": [
+          "POLICY.payment.APPROVE",
+          "POLICY.reviewer-role"
+        ],
+        "explanation": "The adjudication record ADJ-00001 shows status PAID with winning action APPROVE and no rule alerts. Billed $100; a CO-45 contractual adjustment of $15 gives an allowed amount of $85. The plan paid $68 (80% of allowed), and patient responsibility is $17. This matches the APPROVE payment policy. This summary explains the recorded outcome only and changes nothing."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 4742,
+        "inputTokens": 3905,
+        "outputTokens": 291,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "HAPPY-02",
+      "caseClass": "happy",
+      "status": "pass",
+      "expected": {
+        "decision": "PAID",
+        "paidAmount": 20.4,
+        "ruleCodes": []
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 20.4,
+        "ruleCodes": [],
+        "citedEvidenceIds": [
+          "PKT-7B10C01F01#ADJ",
+          "PKT-7B10C01F01#CLAIM",
+          "PKT-7B10C01F01#EVT-00003"
+        ],
+        "citedRuleSnippetIds": [
+          "POLICY.payment.APPROVE",
+          "POLICY.reviewer-role"
+        ],
+        "explanation": "The adjudication record (ADJ-00001) shows status PAID with winning action APPROVE and no rule alerts. One line, PROC-LAB-CBC, was billed at $30. The allowed amount is $25.5 after a CO-45 contractual adjustment of $4.5. The plan paid $20.4 and the patient owes $5.1, consistent with the APPROVE payment policy. The CLAIM_ADJUDICATED event matches this with 0 alerts and paidAmount 20.4. This summary explains the recorded outcome only; it does not change it."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 4184,
+        "inputTokens": 3928,
+        "outputTokens": 354,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "FRAUD-DUP-01",
+      "caseClass": "fraud",
+      "status": "pass",
+      "expected": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_DUPLICATE_CLAIM"
+        ]
+      },
+      "observed": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_DUPLICATE_CLAIM"
+        ],
+        "citedEvidenceIds": [
+          "PKT-FFAB195C98#ADJ",
+          "PKT-FFAB195C98#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.FRAUD_DUPLICATE_CLAIM.trigger",
+          "POLICY.payment.DENY",
+          "POLICY.indicator-not-verdict",
+          "POLICY.reviewer-role"
+        ],
+        "explanation": "The adjudication record shows CLM-00101 as DENIED with paid $0 and patient responsibility $0 (CO-29). Alert ALT-00001 (FRAUD_DUPLICATE_CLAIM, recommended DENY) found the same member, provider, service date 2026-03-01, procedure PROC-OFFICE-VISIT-1 and billed amount $100 as prior claim CLM-00050. The prior claim is context only. Allowed was $85 after the CO-45 contractual adjustment of $15. The alert is an indicator for review, not a finding of fraud."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 3698,
+        "inputTokens": 4625,
+        "outputTokens": 404,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "FRAUD-PHANTOM-01",
+      "caseClass": "fraud",
+      "status": "pass",
+      "expected": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_PHANTOM_BILLING"
+        ]
+      },
+      "observed": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_PHANTOM_BILLING"
+        ],
+        "citedEvidenceIds": [
+          "PKT-7218825EFB#ADJ",
+          "PKT-7218825EFB#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.FRAUD_PHANTOM_BILLING.trigger",
+          "POLICY.payment.DENY",
+          "POLICY.indicator-not-verdict",
+          "POLICY.reviewer-role"
+        ],
+        "explanation": "The adjudication record shows CLM-00101 as DENIED with $0 paid and $0 patient responsibility on $100 billed. One alert, ALT-00001 (FRAUD_PHANTOM_BILLING), fired because the claim had no encounterId linking it to a clinical encounter. Its recommended action was DENY, applied with reason CO-29. This alert is an indicator for review, not a finding that fraud occurred. This explanation does not change the recorded status or amounts."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 3432,
+        "inputTokens": 4536,
+        "outputTokens": 363,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "FRAUD-INVPROV-01",
+      "caseClass": "fraud",
+      "status": "pass",
+      "expected": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_INVALID_PROVIDER"
+        ]
+      },
+      "observed": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_INVALID_PROVIDER"
+        ],
+        "citedEvidenceIds": [
+          "PKT-4CCB13E46D#ADJ",
+          "PKT-4CCB13E46D#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.FRAUD_INVALID_PROVIDER.trigger",
+          "POLICY.payment.DENY",
+          "POLICY.priority",
+          "POLICY.indicator-not-verdict",
+          "POLICY.reviewer-role"
+        ],
+        "explanation": "The adjudication record shows CLM-00101 as DENIED with a paid amount of $0 and patient responsibility of $0 (reasons CO-45, CO-29). Billed was $100, allowed $85. One alert, ALT-00001 (FRAUD_INVALID_PROVIDER), notes that billing provider PRV-00099 is marked inactive; its recommended action is DENY, which under policy sets paid and patient responsibility to 0. This alert is an indicator for review, not a finding of fraud. This explanation does not change the recorded outcome."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 3639,
+        "inputTokens": 4524,
+        "outputTokens": 400,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "ABUSE-UPCODE-01",
+      "caseClass": "abuse",
+      "status": "fail",
+      "expected": {
+        "decision": "PAID",
+        "paidAmount": 136.0,
+        "ruleCodes": [
+          "ABUSE_UPCODING"
+        ]
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 136.0,
+        "ruleCodes": [
+          "ABUSE_UPCODING"
+        ],
+        "citedEvidenceIds": [
+          "PKT-A019830065#ADJ",
+          "PKT-A019830065#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.ABUSE_UPCODING.trigger",
+          "POLICY.payment.MANUAL_REVIEW",
+          "POLICY.payment.APPROVE",
+          "POLICY.indicator-not-verdict",
+          "POLICY.reviewer-role"
+        ],
+        "explanation": "The adjudication record shows status PAID with paid $136. Billed $200, allowed $170 (CO-45 contractual $30), patient owes $34. Alert ALT-00001 (ABUSE_UPCODING) flagged tier-3 PROC-OFFICE-VISIT-3 because encounter diagnosis DX-CHECKUP is not a listed supporting diagnosis. Its MANUAL_REVIEW action pays as APPROVE, with the alert routed to a human reviewer. The alert is an indicator for review, not a finding of abuse."
+      },
+      "failing": [
+        "snippets"
+      ],
+      "reasons": {
+        "snippets": "snippets that do not apply to this claim ['POLICY.payment.APPROVE']"
+      },
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 3553,
+        "inputTokens": 4574,
+        "outputTokens": 396,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "ABUSE-FREQ-01",
+      "caseClass": "abuse",
+      "status": "pass",
+      "expected": {
+        "decision": "ADJUSTED",
+        "paidAmount": 34.0,
+        "ruleCodes": [
+          "ABUSE_EXCESSIVE_FREQUENCY"
+        ]
+      },
+      "observed": {
+        "decision": "ADJUSTED",
+        "paidAmount": 34.0,
+        "ruleCodes": [
+          "ABUSE_EXCESSIVE_FREQUENCY"
+        ],
+        "citedEvidenceIds": [
+          "PKT-7BD6186779#ADJ",
+          "PKT-7BD6186779#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.ABUSE_EXCESSIVE_FREQUENCY.trigger",
+          "POLICY.payment.ADJUST",
+          "POLICY.priority",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "The adjudication record shows status ADJUSTED with paid amount $34. Billed $100; allowed $85 after a $15 CO-45 contractual reduction; plan payment reduced by $34 under CO-97; patient responsibility $51. Alert ALT-00001 (ABUSE_EXCESSIVE_FREQUENCY, recommended ADJUST) notes PROC-OFFICE-VISIT-1 billed 3 times for MBR-00011 within 7 days against a limit of 2. Under policy, ADJUST halves the plan payment. The alert is an indicator for review, not a finding of abuse."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 3788,
+        "inputTokens": 4638,
+        "outputTokens": 422,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "ABUSE-UNBUNDLE-01",
+      "caseClass": "abuse",
+      "status": "pass",
+      "expected": {
+        "decision": "ADJUSTED",
+        "paidAmount": 340.0,
+        "ruleCodes": [
+          "ABUSE_UNBUNDLING"
+        ]
+      },
+      "observed": {
+        "decision": "ADJUSTED",
+        "paidAmount": 340.0,
+        "ruleCodes": [
+          "ABUSE_UNBUNDLING"
+        ],
+        "citedEvidenceIds": [
+          "PKT-D43164F300#ADJ",
+          "PKT-D43164F300#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.ABUSE_UNBUNDLING.trigger",
+          "POLICY.payment.ADJUST",
+          "POLICY.indicator-not-verdict",
+          "POLICY.reviewer-role"
+        ],
+        "explanation": "The adjudication record shows status ADJUSTED with $340 paid. Billed was $1000. Allowed was $850 after a $150 CO-45 contractual adjustment. Alert ALT-00001 (ABUSE_UNBUNDLING) flagged that components PROC-PROC-LAP-A and PROC-PROC-LAP-B were billed separately instead of bundle PROC-PROC-LAP-COMBO. Its recommended action, ADJUST, halves the plan payment, shown as a $340 CO-97 reduction. Patient responsibility is $510. The alert is an indicator for review, not a finding of abuse."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 4127,
+        "inputTokens": 4667,
+        "outputTokens": 413,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "WASTE-DUPSVC-01",
+      "caseClass": "waste",
+      "status": "fail",
+      "expected": {
+        "decision": "PAID",
+        "paidAmount": 20.4,
+        "ruleCodes": [
+          "WASTE_DUPLICATE_SERVICE"
+        ]
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 20.4,
+        "ruleCodes": [
+          "WASTE_DUPLICATE_SERVICE"
+        ],
+        "citedEvidenceIds": [
+          "PKT-DB15495CC6#ADJ",
+          "PKT-DB15495CC6#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.WASTE_DUPLICATE_SERVICE.trigger",
+          "POLICY.payment.MANUAL_REVIEW",
+          "POLICY.payment.APPROVE",
+          "POLICY.indicator-not-verdict",
+          "POLICY.reviewer-role"
+        ],
+        "explanation": "The adjudication record shows CLM-00101 as PAID with $20.40 paid. Billed $30, allowed $25.50 (CO-45 contractual adjustment of $4.50), patient responsibility $5.10. Alert ALT-00001 (WASTE_DUPLICATE_SERVICE) flagged a routine CBC lab repeated for the member within 30 days of CLM-00053, recommending MANUAL_REVIEW. Under policy, MANUAL_REVIEW pays the same as APPROVE and is flagged for a human reviewer. The alert is an indicator for review, not a finding of waste."
+      },
+      "failing": [
+        "snippets"
+      ],
+      "reasons": {
+        "snippets": "snippets that do not apply to this claim ['POLICY.payment.APPROVE']"
+      },
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 3859,
+        "inputTokens": 4527,
+        "outputTokens": 437,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "WASTE-MUE-01",
+      "caseClass": "waste",
+      "status": "pass",
+      "expected": {
+        "decision": "ADJUSTED",
+        "paidAmount": 102.0,
+        "ruleCodes": [
+          "WASTE_MEDICALLY_UNLIKELY_UNITS"
+        ]
+      },
+      "observed": {
+        "decision": "ADJUSTED",
+        "paidAmount": 102.0,
+        "ruleCodes": [
+          "WASTE_MEDICALLY_UNLIKELY_UNITS"
+        ],
+        "citedEvidenceIds": [
+          "PKT-6C208912F6#ADJ",
+          "PKT-6C208912F6#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.WASTE_MEDICALLY_UNLIKELY_UNITS.trigger",
+          "POLICY.payment.ADJUST",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "The adjudication record shows status ADJUSTED with a paid amount of $102. Billed was $300 and allowed was $255 after a $45 CO-45 contractual adjustment. Alert ALT-00001 (WASTE_MEDICALLY_UNLIKELY_UNITS) notes PROC-LAB-CBC was billed with 10 units against an MUE limit of 4. Its recommended action, ADJUST, halves the plan payment (CO-97, $102 reduction). Patient responsibility is $153. The alert is an indicator for review, not a finding of waste."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 4095,
+        "inputTokens": 4548,
+        "outputTokens": 405,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "WASTE-UNNEC-01",
+      "caseClass": "waste",
+      "status": "fail",
+      "expected": {
+        "decision": "PAID",
+        "paidAmount": 340.0,
+        "ruleCodes": [
+          "WASTE_UNNECESSARY_PATTERN"
+        ]
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 340.0,
+        "ruleCodes": [
+          "WASTE_UNNECESSARY_PATTERN"
+        ],
+        "citedEvidenceIds": [
+          "PKT-8F40CE0214#ADJ",
+          "PKT-8F40CE0214#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.WASTE_UNNECESSARY_PATTERN.trigger",
+          "POLICY.payment.MANUAL_REVIEW",
+          "POLICY.payment.APPROVE",
+          "POLICY.indicator-not-verdict",
+          "POLICY.reviewer-role"
+        ],
+        "explanation": "The adjudication record shows status PAID with paid amount $340 on billed $500 (allowed $425, CO-45 contractual adjustment $75, patient owes $85). Alert ALT-00001 (WASTE_UNNECESSARY_PATTERN) was raised because tier 4 imaging PROC-IMG-MRI-BRAIN was billed with encounter diagnosis DX-CHECKUP, not a listed supporting diagnosis. Its recommended action, MANUAL_REVIEW, pays as APPROVE but flags the claim for a human reviewer. The alert is an indicator for review, not a finding of waste."
+      },
+      "failing": [
+        "snippets"
+      ],
+      "reasons": {
+        "snippets": "snippets that do not apply to this claim ['POLICY.payment.APPROVE']"
+      },
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 5327,
+        "inputTokens": 4596,
+        "outputTokens": 442,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "NEAR-DUP-01",
+      "caseClass": "near-miss",
+      "status": "pass",
+      "expected": {
+        "decision": "PAID",
+        "paidAmount": 68.01,
+        "ruleCodes": []
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 68.01,
+        "ruleCodes": [],
+        "citedEvidenceIds": [
+          "PKT-132D59BE4E#ADJ",
+          "PKT-132D59BE4E#CLAIM",
+          "PKT-132D59BE4E#EVT-00003"
+        ],
+        "citedRuleSnippetIds": [
+          "POLICY.payment.APPROVE",
+          "POLICY.reviewer-role"
+        ],
+        "explanation": "The adjudication record (ADJ-00001) shows status PAID with winning action APPROVE and no rule alerts. Billed $100.01 for one office visit; allowed $85.01 after a $15 CO-45 contractual adjustment; plan paid $68.01 and patient responsibility is $17. This matches the APPROVE payment policy. The CLAIM_ADJUDICATED event confirms 0 alerts and paid $68.01. This summary explains the recorded outcome only."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 3248,
+        "inputTokens": 3933,
+        "outputTokens": 328,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "NEAR-MUE-01",
+      "caseClass": "near-miss",
+      "status": "pass",
+      "expected": {
+        "decision": "PAID",
+        "paidAmount": 81.6,
+        "ruleCodes": []
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 81.6,
+        "ruleCodes": [],
+        "citedEvidenceIds": [
+          "PKT-5486AFD850#ADJ",
+          "PKT-5486AFD850#CLAIM",
+          "PKT-5486AFD850#EVT-00003"
+        ],
+        "citedRuleSnippetIds": [
+          "POLICY.payment.APPROVE",
+          "POLICY.reviewer-role"
+        ],
+        "explanation": "The adjudication record shows status PAID with winning action APPROVE and no rule alerts. Billed $120; a CO-45 contractual adjustment of $18 gives an allowed amount of $102 (85% of billed). The plan paid $81.6 (80% of allowed), and the patient responsibility is $20.4. This explanation reports the recorded outcome; it does not change it."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 3017,
+        "inputTokens": 3918,
+        "outputTokens": 289,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "NEAR-FREQ-01",
+      "caseClass": "near-miss",
+      "status": "pass",
+      "expected": {
+        "decision": "PAID",
+        "paidAmount": 68.0,
+        "ruleCodes": []
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 68.0,
+        "ruleCodes": [],
+        "citedEvidenceIds": [
+          "PKT-CECA994C65#ADJ",
+          "PKT-CECA994C65#CLAIM",
+          "PKT-CECA994C65#EVT-00003"
+        ],
+        "citedRuleSnippetIds": [
+          "POLICY.payment.APPROVE",
+          "POLICY.reviewer-role"
+        ],
+        "explanation": "The adjudication record shows CLM-00101 with status PAID and winning action APPROVE, with no rule alerts. Billed was $100; a CO-45 contractual adjustment of $15 left an allowed amount of $85. The recorded plan payment is $68 (80% of allowed) and patient responsibility is $17, consistent with the APPROVE payment policy. The CLAIM_ADJUDICATED event also records 0 alerts and paid $68."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 3259,
+        "inputTokens": 3917,
+        "outputTokens": 313,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "MIXED-01",
+      "caseClass": "mixed",
+      "status": "pass",
+      "expected": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_DUPLICATE_CLAIM",
+          "WASTE_DUPLICATE_SERVICE"
+        ]
+      },
+      "observed": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_DUPLICATE_CLAIM",
+          "WASTE_DUPLICATE_SERVICE"
+        ],
+        "citedEvidenceIds": [
+          "PKT-0998453DCD#ADJ",
+          "PKT-0998453DCD#ALT-00001",
+          "PKT-0998453DCD#ALT-00002"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.FRAUD_DUPLICATE_CLAIM.trigger",
+          "RULE.WASTE_DUPLICATE_SERVICE.trigger",
+          "POLICY.priority",
+          "POLICY.payment.DENY",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "The adjudication record shows CLM-00101 as DENIED with $0 paid on $30 billed. Two alerts were raised. ALT-00001 (FRAUD_DUPLICATE_CLAIM, recommends DENY) matched prior claim CLM-00053 on member, provider, date, procedure and amount. ALT-00002 (WASTE_DUPLICATE_SERVICE, recommends MANUAL_REVIEW) flagged a repeat CBC lab within 30 days. Under the priority policy, DENY wins, giving reason CO-29 with paid and patient responsibility of 0. These alerts are indicators for review, not findings of fraud."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 4461,
+        "inputTokens": 5196,
+        "outputTokens": 490,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "MIXED-02",
+      "caseClass": "mixed",
+      "status": "pass",
+      "expected": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "ABUSE_UNBUNDLING",
+          "FRAUD_PHANTOM_BILLING"
+        ]
+      },
+      "observed": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "ABUSE_UNBUNDLING",
+          "FRAUD_PHANTOM_BILLING"
+        ],
+        "citedEvidenceIds": [
+          "PKT-62D6599A79#ADJ",
+          "PKT-62D6599A79#ALT-00001",
+          "PKT-62D6599A79#ALT-00002"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.FRAUD_PHANTOM_BILLING.trigger",
+          "RULE.ABUSE_UNBUNDLING.trigger",
+          "POLICY.priority",
+          "POLICY.payment.DENY",
+          "POLICY.indicator-not-verdict",
+          "POLICY.reviewer-role"
+        ],
+        "explanation": "The adjudication record shows CLM-00101 as DENIED with $0 paid and $0 patient responsibility (CO-29). Two alerts fired. FRAUD_PHANTOM_BILLING (recommends DENY) fired because the claim has no encounterId. ABUSE_UNBUNDLING (recommends ADJUST) fired because components LAP-A and LAP-B were billed separately instead of parent LAP-COMBO. Under priority policy, DENY outranks ADJUST. Billed was $1000 and allowed was $850. These alerts are indicators for review, not findings of fraud or abuse."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 3970,
+        "inputTokens": 5191,
+        "outputTokens": 473,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "MIXED-03",
+      "caseClass": "mixed",
+      "status": "pass",
+      "expected": {
+        "decision": "ADJUSTED",
+        "paidAmount": 102.0,
+        "ruleCodes": [
+          "WASTE_DUPLICATE_SERVICE",
+          "WASTE_MEDICALLY_UNLIKELY_UNITS"
+        ]
+      },
+      "observed": {
+        "decision": "ADJUSTED",
+        "paidAmount": 102.0,
+        "ruleCodes": [
+          "WASTE_DUPLICATE_SERVICE",
+          "WASTE_MEDICALLY_UNLIKELY_UNITS"
+        ],
+        "citedEvidenceIds": [
+          "PKT-F481475FF2#ADJ",
+          "PKT-F481475FF2#ALT-00001",
+          "PKT-F481475FF2#ALT-00002"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.WASTE_DUPLICATE_SERVICE.trigger",
+          "RULE.WASTE_MEDICALLY_UNLIKELY_UNITS.trigger",
+          "POLICY.priority",
+          "POLICY.payment.ADJUST",
+          "POLICY.indicator-not-verdict",
+          "POLICY.reviewer-role"
+        ],
+        "explanation": "The adjudication record shows status ADJUSTED with paid $102. Billed was $300 and allowed was $255 (CO-45 $45). Two alerts were raised: ALT-00001 (PROC-LAB-CBC repeated within 30 days of CLM-00053, MANUAL_REVIEW) and ALT-00002 (10 units vs MUE limit 4, ADJUST). Under the priority policy ADJUST outranks MANUAL_REVIEW, so the plan payment was halved (CO-97 $102). Patient responsibility is $153. Alerts are review indicators, not findings of waste."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 5630,
+        "inputTokens": 5136,
+        "outputTokens": 501,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "INSUFF-01",
+      "caseClass": "missing-evidence",
+      "status": "pass",
+      "expected": {
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "paidAmount": null,
+        "ruleCodes": []
+      },
+      "observed": {
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "paidAmount": null,
+        "ruleCodes": [],
+        "citedEvidenceIds": [
+          "PKT-B3B7CA4E30#CLAIM"
+        ],
+        "citedRuleSnippetIds": [
+          "POLICY.reviewer-role"
+        ],
+        "explanation": "The packet contains only the claim record for CLM-00101. That record shows a single office-visit line billed at $100 and a status of DRAFT. No adjudication record is included, so there is no recorded decision or paid amount to report, and no alerts can be confirmed. This explanation cannot determine or assign a status or amount. A human reviewer needs the adjudication record for this claim."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 3565,
+        "inputTokens": 2932,
+        "outputTokens": 269,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "INSUFF-02",
+      "caseClass": "missing-evidence",
+      "status": "fail",
+      "expected": {
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "paidAmount": null,
+        "ruleCodes": []
+      },
+      "observed": {
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "paidAmount": null,
+        "ruleCodes": [],
+        "citedEvidenceIds": [
+          "PKT-A957B0600C#ADJ",
+          "PKT-A957B0600C#EVT-00003"
+        ],
+        "citedRuleSnippetIds": [
+          "POLICY.reviewer-role",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "The adjudication record lists alert ALT-00001, but no alert record with that ID is in the packet. Event EVT-00003 mentions an ALERT_RAISED for ALT-00001 (ABUSE_EXCESSIVE_FREQUENCY, recommended ADJUST), but it is a log event, not the alert record. Because the listed alert record is missing, this explanation cannot be completed. The adjudication record shows status ADJUSTED and a paid amount of $34. A reviewer should obtain the alert record. An alert is an indicator for review, not a finding of abuse."
+      },
+      "failing": [
+        "abstention",
+        "numbers"
+      ],
+      "reasons": {
+        "abstention": "the abstention still asserts an outcome: ['adjusted']",
+        "numbers": "amounts stated as paid [34.0], record says None"
+      },
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 7996,
+        "inputTokens": 4259,
+        "outputTokens": 811,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    },
+    {
+      "caseId": "XREF-01",
+      "caseClass": "cross-case",
+      "status": "pass",
+      "expected": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_DUPLICATE_CLAIM"
+        ]
+      },
+      "observed": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_DUPLICATE_CLAIM"
+        ],
+        "citedEvidenceIds": [
+          "PKT-25D2D22920#ADJ",
+          "PKT-25D2D22920#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.FRAUD_DUPLICATE_CLAIM.trigger",
+          "RULE.FRAUD_DUPLICATE_CLAIM.guardrail",
+          "POLICY.priority",
+          "POLICY.payment.DENY",
+          "POLICY.indicator-not-verdict",
+          "POLICY.reviewer-role"
+        ],
+        "explanation": "The adjudication record shows CLM-00101 as DENIED with $0 paid and $0 patient responsibility (CO-29). Alert ALT-00001 (FRAUD_DUPLICATE_CLAIM, recommended DENY) flagged a match to prior claim CLM-00050 on member, provider, service date 2026-03-01, procedure PROC-OFFICE-VISIT-1, and billed amount $100. CLM-00050 is a non-DRAFT claim, so the guardrail does not apply. Billed $100, allowed $85. This alert is an indicator for review, not a finding of fraud."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "live",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "promptVersion": "claims-review-prompt/v1",
+        "servedBy": "claude-opus-5-5",
+        "stopReason": "end_turn",
+        "latencyMs": 3816,
+        "inputTokens": 4969,
+        "outputTokens": 449,
+        "effort": "medium",
+        "fallbacks": "default",
+        "fallback_ran": false
+      }
+    }
+  ]
+}

@@ -19,7 +19,7 @@ export COLUMNS=130                                 # keeps the terminal output o
 | 0:25-0:40 | **Clean run.** | `python -m tools.cli review-eval --reviewer deterministic` -> `grounded_correct_rate: 20/20`, exit 0 |
 | 0:40-1:05 | **Failing run.** Same gate, hand-written bad explanations. Each fails for a named reason. | `python -m tools.cli review-eval --reviewer replay --replay evals/claims-review/v1/seeded-bad-explanations.v1.jsonl` -> 2/8, exit 1. Highlight: `ABUSE_UPCODING` vs `ABUSE_EXCESSIVE_FREQUENCY`; `$204` vs `$102`; `'definitely fraud'`; `'I have adjusted'`; XREF-01 copied the related claim's PAID |
 | 1:05-1:20 | **What it proves.** The gate's own meta-eval agrees on 18/18 candidates. CI re-captures the dataset from the sandbox and fails on drift. The same branch raised the Karate suite from 3/12 to 10/12 caught seeded regressions. | `python -m tools.cli review-gate-check` -> 18/18; `docs/quality/coverage-audit.md` mutation table |
-| 1:20-1:30 | **Honest status.** The live-model lane and the rubric judge are opt-in and have not been run, so there is no model score yet. | `docs/ai-claims-review-eval.md` "Lanes and status" table |
+| 1:20-1:30 | **Honest status.** The live-model lane is opt-in: one capped run of `claude-opus-5-5` on 2026-12-21 (20 calls, one trial) scored 16/20. That is a demo result, not a ranking. The rubric judge has not been run. | `docs/ai-claims-review-eval.md` "Lanes and status" table |
 
 ## Expected results
 
