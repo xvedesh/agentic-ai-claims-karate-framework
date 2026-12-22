@@ -13,7 +13,9 @@ def chat_json(cfg: LLMConfig, system: str, user: str, schema: dict[str, Any],
               max_tokens: int) -> ChatResult:
     from openai import OpenAI  # lazy: optional dependency
 
-    client = OpenAI(api_key=cfg.api_key or "not-needed-for-local", base_url=cfg.base_url)
+    # No hidden SDK retries: they would not count against --max-calls.
+    client = OpenAI(api_key=cfg.api_key or "not-needed-for-local", base_url=cfg.base_url,
+                    max_retries=0)
     started = time.perf_counter()
     # json_object mode only guarantees valid JSON; the schema is enforced by the gate.
     response = client.chat.completions.create(

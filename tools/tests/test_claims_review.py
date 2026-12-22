@@ -412,6 +412,7 @@ def test_anthropic_adapter_request_shape(monkeypatch):
 
     class _Client:
         def __init__(self, **kw):
+            captured["client"] = kw
             self.beta = types.SimpleNamespace(messages=_Messages())
 
     monkeypatch.setitem(sys.modules, "anthropic", types.SimpleNamespace(Anthropic=_Client))
@@ -421,6 +422,7 @@ def test_anthropic_adapter_request_shape(monkeypatch):
     res = llm.chat_json("sys", "user", REVIEW_RESULT_JSON_SCHEMA, max_tokens=123)
     assert captured["model"] == "claude-opus-5-5"
     assert captured["max_tokens"] == 123
+    assert captured["client"]["max_retries"] == 0  # hidden SDK retries would bypass --max-calls
     assert captured["output_config"]["format"] == {"type": "json_schema", "schema": REVIEW_RESULT_JSON_SCHEMA}
     assert captured["fallbacks"] == "default"
     assert "temperature" not in captured and "thinking" not in captured

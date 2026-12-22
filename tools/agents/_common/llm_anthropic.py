@@ -20,7 +20,12 @@ def chat_json(cfg: LLMConfig, system: str, user: str, schema: dict[str, Any],
               max_tokens: int) -> ChatResult:
     import anthropic  # lazy: optional dependency
 
-    client = anthropic.Anthropic(base_url=cfg.base_url) if cfg.base_url else anthropic.Anthropic()
+    # The SDK retries failed requests twice by default. Those requests would not count against
+    # --max-calls, so retries are off: one reviewer call is one request.
+    options: dict[str, Any] = {"max_retries": 0}
+    if cfg.base_url:
+        options["base_url"] = cfg.base_url
+    client = anthropic.Anthropic(**options)
     effort = os.getenv("ANTHROPIC_EFFORT", "medium")
     started = time.perf_counter()
     # Claude Opus 5.5: thinking is always on (no `thinking` parameter), depth is set by effort,
