@@ -1,0 +1,117 @@
+{
+  "lane": "unit",
+  "mutants": 12,
+  "killed": 12,
+  "survived": 0,
+  "invalid": 0,
+  "results": [
+    {
+      "id": "M01",
+      "file": "rules/waste-medically-unlikely-units.js",
+      "from": "(line.units || 0) <= limit",
+      "to": "(line.units || 0) < limit",
+      "regression": "MUE limit becomes exclusive (units == limit fires)",
+      "status": "KILLED",
+      "detail": "ℹ fail 2"
+    },
+    {
+      "id": "M02",
+      "file": "rules/abuse-excessive-frequency.js",
+      "from": "> window.windowDays) return false",
+      "to": ">= window.windowDays) return false",
+      "regression": "frequency window loses its inclusive last day",
+      "status": "KILLED",
+      "detail": "ℹ fail 1"
+    },
+    {
+      "id": "M03",
+      "file": "rules/abuse-excessive-frequency.js",
+      "from": "totalOccurrences <= window.maxOccurrences",
+      "to": "totalOccurrences < window.maxOccurrences",
+      "regression": "frequency limit off by one (fires at the limit)",
+      "status": "KILLED",
+      "detail": "ℹ fail 1"
+    },
+    {
+      "id": "M04",
+      "file": "rules/waste-duplicate-service.js",
+      "from": "> WINDOW_DAYS) return false",
+      "to": ">= WINDOW_DAYS) return false",
+      "regression": "duplicate-service window loses day 30",
+      "status": "KILLED",
+      "detail": "ℹ fail 1"
+    },
+    {
+      "id": "M05",
+      "file": "rules/fraud-duplicate-claim.js",
+      "from": "amountsEqual(l.billedAmount, line.billedAmount)",
+      "to": "true",
+      "regression": "duplicate check ignores billed amount",
+      "status": "KILLED",
+      "detail": "ℹ fail 1"
+    },
+    {
+      "id": "M06",
+      "file": "rules/abuse-upcoding.js",
+      "from": "const MIN_TIER = 2;",
+      "to": "const MIN_TIER = 3;",
+      "regression": "tier-2 E/M upcoding no longer flagged",
+      "status": "KILLED",
+      "detail": "ℹ fail 1"
+    },
+    {
+      "id": "M07",
+      "file": "rules/waste-unnecessary-pattern.js",
+      "from": "const MIN_TIER = 3;",
+      "to": "const MIN_TIER = 2;",
+      "regression": "tier-2 imaging flagged as unnecessary",
+      "status": "KILLED",
+      "detail": "ℹ fail 1"
+    },
+    {
+      "id": "M08",
+      "file": "rules/fraud-phantom-billing.js",
+      "from": "encounter.serviceDate !== claim.serviceDate",
+      "to": "false",
+      "regression": "phantom billing ignores encounter date mismatch",
+      "status": "KILLED",
+      "detail": "ℹ fail 1"
+    },
+    {
+      "id": "M09",
+      "file": "rules/_shared.js",
+      "from": "c.claimId !== currentClaimId && c.status !== 'DRAFT'",
+      "to": "c.claimId !== currentClaimId",
+      "regression": "DRAFT claims count as billing history",
+      "status": "KILLED",
+      "detail": "ℹ fail 1"
+    },
+    {
+      "id": "M10",
+      "file": "rules/_shared.js",
+      "from": "  ADJUST: 3,\n  MANUAL_REVIEW: 2,",
+      "to": "  ADJUST: 1,\n  MANUAL_REVIEW: 2,",
+      "regression": "MANUAL_REVIEW outranks ADJUST (co-firing claims paid in full)",
+      "status": "KILLED",
+      "detail": "ℹ fail 3"
+    },
+    {
+      "id": "M11",
+      "file": "pipeline/adjudicator.js",
+      "from": "round2(paid * 0.5)",
+      "to": "round2(paid * 0.4)",
+      "regression": "ADJUST reduction is 40% instead of 50%",
+      "status": "KILLED",
+      "detail": "ℹ fail 1"
+    },
+    {
+      "id": "M12",
+      "file": "pipeline/adjudicator.js",
+      "from": "    paid = 0;\n    patientResponsibility = 0;",
+      "to": "    paid = 0;",
+      "regression": "denied claim still bills the patient",
+      "status": "KILLED",
+      "detail": "ℹ fail 2"
+    }
+  ]
+}

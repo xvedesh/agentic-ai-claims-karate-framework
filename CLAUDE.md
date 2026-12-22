@@ -16,6 +16,8 @@ Use **[`AGENTS.md`](AGENTS.md)** as the **provider-neutral** contract for how wo
 | API in Docker + tests | `.\scripts\verify.ps1` or `./scripts/verify.sh` |
 | Python tooling | `pip install -e ./tools` then `python -m tools.cli doctor` / `analyze` / … |
 | Tooling unit tests | `python -m pytest tools/tests -q` |
+| AI review eval (offline) | `python -m tools.cli review-eval --reviewer deterministic` / `review-gate-check` |
+| Server unit tests | `cd server && npm test` |
 
 Default Karate profile excludes `@intentional-failure` demos. Scenario counts appear in **`target/karate-reports/karate-summary.html`** (Maven may report **1** JUnit test because of a single `ClaimsKarateRunner`).
 

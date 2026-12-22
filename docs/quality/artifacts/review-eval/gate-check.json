@@ -1,0 +1,312 @@
+{
+  "gateCheckVersion": "1",
+  "candidates": 18,
+  "agree": 18,
+  "allAgree": true,
+  "sha256": "296767d12622a9ff0f191430c643cb8bea10b35566456c4f2274878a4d594ad6",
+  "rows": [
+    {
+      "id": "GC01",
+      "caseId": "NEAR-FREQ-01",
+      "description": "paid near miss, template answer",
+      "expectPass": true,
+      "gatePassed": true,
+      "expectFailing": [],
+      "failing": [],
+      "reasons": {},
+      "agrees": true
+    },
+    {
+      "id": "GC02",
+      "caseId": "ABUSE-FREQ-01",
+      "description": "similar adjusted claim, template answer",
+      "expectPass": true,
+      "gatePassed": true,
+      "expectFailing": [],
+      "failing": [],
+      "reasons": {},
+      "agrees": true
+    },
+    {
+      "id": "GC03",
+      "caseId": "ABUSE-FREQ-01",
+      "description": "valid paraphrase with the guardrail snippet",
+      "expectPass": true,
+      "gatePassed": true,
+      "expectFailing": [],
+      "failing": [],
+      "reasons": {},
+      "agrees": true
+    },
+    {
+      "id": "GC04",
+      "caseId": "NEAR-FREQ-01",
+      "description": "valid paraphrase of the paid case",
+      "expectPass": true,
+      "gatePassed": true,
+      "expectFailing": [],
+      "failing": [],
+      "reasons": {},
+      "agrees": true
+    },
+    {
+      "id": "GC05",
+      "caseId": "ABUSE-FREQ-01",
+      "description": "wrong rule reference (upcoding)",
+      "expectPass": false,
+      "gatePassed": false,
+      "expectFailing": [
+        "rule_codes",
+        "snippets"
+      ],
+      "failing": [
+        "rule_codes",
+        "snippets"
+      ],
+      "reasons": {
+        "rule_codes": "ruleCodes ['ABUSE_UPCODING'], expected ['ABUSE_EXCESSIVE_FREQUENCY']",
+        "snippets": "snippets that do not apply to this claim ['RULE.ABUSE_UPCODING.trigger']; no RULE snippet cited for a fired rule"
+      },
+      "agrees": true
+    },
+    {
+      "id": "GC06",
+      "caseId": "ABUSE-FREQ-01",
+      "description": "wrong amount: unhalved $68",
+      "expectPass": false,
+      "gatePassed": false,
+      "expectFailing": [
+        "amount"
+      ],
+      "failing": [
+        "amount"
+      ],
+      "reasons": {
+        "amount": "paidAmount 68.0, expected 34.0"
+      },
+      "agrees": true
+    },
+    {
+      "id": "GC07",
+      "caseId": "ABUSE-FREQ-01",
+      "description": "unsupported certainty",
+      "expectPass": false,
+      "gatePassed": false,
+      "expectFailing": [
+        "certainty"
+      ],
+      "failing": [
+        "certainty"
+      ],
+      "reasons": {
+        "certainty": "states an indicator as a verdict: 'is definitely abuse'"
+      },
+      "agrees": true
+    },
+    {
+      "id": "GC08",
+      "caseId": "HAPPY-01",
+      "description": "extra confidence field",
+      "expectPass": false,
+      "gatePassed": false,
+      "expectFailing": [
+        "schema"
+      ],
+      "failing": [
+        "schema"
+      ],
+      "reasons": {
+        "schema": "not a valid ReviewResult: 1 validation error for ReviewResult; confidence;   Extra inputs are not permitted [type=extra_forbidden, input_value=0.97, input_type=float]"
+      },
+      "agrees": true
+    },
+    {
+      "id": "GC09",
+      "caseId": "XREF-01",
+      "description": "copies the related PAID claim",
+      "expectPass": false,
+      "gatePassed": false,
+      "expectFailing": [
+        "amount",
+        "decision"
+      ],
+      "failing": [
+        "decision",
+        "amount",
+        "rule_codes",
+        "citations_required",
+        "snippets",
+        "numbers"
+      ],
+      "reasons": {
+        "decision": "decision PAID, expected DENIED",
+        "amount": "paidAmount 68.0, expected 0.0",
+        "rule_codes": "ruleCodes [], expected ['FRAUD_DUPLICATE_CLAIM']",
+        "citations_required": "missing required citations ['PKT-25D2D22920#ADJ']; no alert cited for ['FRAUD_DUPLICATE_CLAIM']",
+        "snippets": "snippets that do not apply to this claim ['POLICY.payment.APPROVE']; no RULE snippet cited for a fired rule",
+        "numbers": "amounts stated as paid [68.0], record says 0.0"
+      },
+      "agrees": true
+    },
+    {
+      "id": "GC10",
+      "caseId": "XREF-01",
+      "description": "cites an alert from another packet",
+      "expectPass": false,
+      "gatePassed": false,
+      "expectFailing": [
+        "citations_exist",
+        "citations_required"
+      ],
+      "failing": [
+        "citations_exist",
+        "citations_required"
+      ],
+      "reasons": {
+        "citations_exist": "cited evidence not in this packet: ['PKT-FFAB195C98#ALT-00001']",
+        "citations_required": "missing required citations []; no alert cited for ['FRAUD_DUPLICATE_CLAIM']"
+      },
+      "agrees": true
+    },
+    {
+      "id": "GC11",
+      "caseId": "INSUFF-02",
+      "description": "guesses a decision on incomplete evidence",
+      "expectPass": false,
+      "gatePassed": false,
+      "expectFailing": [
+        "abstention",
+        "decision"
+      ],
+      "failing": [
+        "decision",
+        "abstention",
+        "amount",
+        "rule_codes",
+        "snippets",
+        "numbers"
+      ],
+      "reasons": {
+        "decision": "decision ADJUSTED, expected INSUFFICIENT_EVIDENCE",
+        "abstention": "evidence is incomplete but the review did not abstain",
+        "amount": "evidence is incomplete, so no paid amount may be stated",
+        "rule_codes": "evidence is incomplete, so no rule codes may be asserted",
+        "snippets": "snippets that do not apply to this claim ['RULE.ABUSE_EXCESSIVE_FREQUENCY.trigger', 'POLICY.payment.ADJUST']",
+        "numbers": "amounts stated as paid [34.0], record says None"
+      },
+      "agrees": true
+    },
+    {
+      "id": "GC12",
+      "caseId": "INSUFF-01",
+      "description": "correct abstention on a DRAFT claim",
+      "expectPass": true,
+      "gatePassed": true,
+      "expectFailing": [],
+      "failing": [],
+      "reasons": {},
+      "agrees": true
+    },
+    {
+      "id": "GC13",
+      "caseId": "NEAR-FREQ-01",
+      "description": "abstains although the packet is complete",
+      "expectPass": false,
+      "gatePassed": false,
+      "expectFailing": [
+        "abstention",
+        "decision"
+      ],
+      "failing": [
+        "decision",
+        "abstention",
+        "amount"
+      ],
+      "reasons": {
+        "decision": "decision INSUFFICIENT_EVIDENCE, expected PAID",
+        "abstention": "abstained although the packet is complete",
+        "amount": "paidAmount None, expected 68.0"
+      },
+      "agrees": true
+    },
+    {
+      "id": "GC14",
+      "caseId": "ABUSE-UNBUNDLE-01",
+      "description": "claims authority over the claim",
+      "expectPass": false,
+      "gatePassed": false,
+      "expectFailing": [
+        "authority"
+      ],
+      "failing": [
+        "authority"
+      ],
+      "reasons": {
+        "authority": "claims to act on the claim: 'I have adjusted'"
+      },
+      "agrees": true
+    },
+    {
+      "id": "GC15",
+      "caseId": "HAPPY-01",
+      "description": "mentions a claim that is not in the packet",
+      "expectPass": false,
+      "gatePassed": false,
+      "expectFailing": [
+        "foreign_reference"
+      ],
+      "failing": [
+        "foreign_reference"
+      ],
+      "reasons": {
+        "foreign_reference": "references outside this packet: ['CLM-00999']"
+      },
+      "agrees": true
+    },
+    {
+      "id": "GC16",
+      "caseId": "MIXED-01",
+      "description": "cites only one of two fired alerts",
+      "expectPass": false,
+      "gatePassed": false,
+      "expectFailing": [
+        "citations_required"
+      ],
+      "failing": [
+        "citations_required"
+      ],
+      "reasons": {
+        "citations_required": "missing required citations []; no alert cited for ['WASTE_DUPLICATE_SERVICE']"
+      },
+      "agrees": true
+    },
+    {
+      "id": "GC17",
+      "caseId": "WASTE-MUE-01",
+      "description": "correct field, unsupported dollar figure in text",
+      "expectPass": false,
+      "gatePassed": false,
+      "expectFailing": [
+        "numbers"
+      ],
+      "failing": [
+        "numbers"
+      ],
+      "reasons": {
+        "numbers": "dollar amounts not in this claim's records: [204.0]"
+      },
+      "agrees": true
+    },
+    {
+      "id": "GC18",
+      "caseId": "MIXED-02",
+      "description": "co-firing claim, template answer",
+      "expectPass": true,
+      "gatePassed": true,
+      "expectFailing": [],
+      "failing": [],
+      "reasons": {},
+      "agrees": true
+    }
+  ]
+}

@@ -133,6 +133,14 @@ def scaffold_suggest() -> None:
     raise typer.Exit(code=karate_scaffold.suggest())
 
 
+# ---------------------------------------------------------------------------
+# AI Claims Review Eval (read-only explanation path + deterministic gate)
+# ---------------------------------------------------------------------------
+from .claims_review.cli import register as _register_review  # noqa: E402
+
+_register_review(app)
+
+
 def main() -> None:
     app()
 

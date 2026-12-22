@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  End-to-end verification: API up (Docker or existing) + full Karate suite (26/26).
+  End-to-end verification: API up (Docker or existing) + full Karate suite (39/39).
 
 .PARAMETER SkipDocker
   Do not start Docker; assume something is already listening on http://localhost:3000.

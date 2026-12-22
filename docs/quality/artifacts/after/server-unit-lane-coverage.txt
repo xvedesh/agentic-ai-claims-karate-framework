@@ -1,0 +1,36 @@
+------------------------------------|---------|----------|---------|---------|----------------------
+File                                | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s    
+------------------------------------|---------|----------|---------|---------|----------------------
+All files                           |   53.27 |    79.91 |   49.23 |   53.27 |                      
+ server                             |   42.02 |    66.66 |   36.11 |   42.02 |                      
+  auth.js                           |       0 |        0 |       0 |       0 | 1-43                 
+  errors.js                         |       0 |        0 |       0 |       0 | 1-52                 
+  index.js                          |       0 |        0 |       0 |       0 | 1-73                 
+  store.js                          |   70.73 |    74.07 |   39.39 |   70.73 | ...6,212-215,218-219 
+ server/pipeline                    |   29.52 |    78.57 |      60 |   29.52 |                      
+  adjudicator.js                    |     100 |    91.66 |     100 |     100 | 37                   
+  submit.js                         |       0 |        0 |       0 |       0 | 1-163                
+  validator.js                      |       0 |        0 |       0 |       0 | 1-90                 
+ server/routes                      |       0 |        0 |       0 |       0 |                      
+  admin.js                          |       0 |        0 |       0 |       0 | 1-13                 
+  alerts.js                         |       0 |        0 |       0 |       0 | 1-34                 
+  claims.js                         |       0 |        0 |       0 |       0 | 1-166                
+  encounters.js                     |       0 |        0 |       0 |       0 | 1-74                 
+  members.js                        |       0 |        0 |       0 |       0 | 1-56                 
+  meta.js                           |       0 |        0 |       0 |       0 | 1-31                 
+  pipeline.js                       |       0 |        0 |       0 |       0 | 1-33                 
+  providers.js                      |       0 |        0 |       0 |       0 | 1-61                 
+ server/rules                       |   99.87 |    85.41 |     100 |   99.87 |                      
+  _shared.js                        |     100 |    66.66 |     100 |     100 | 55,60                
+  abuse-excessive-frequency.js      |     100 |    89.47 |     100 |     100 | 39,46                
+  abuse-unbundling.js               |     100 |    83.33 |     100 |     100 | 33-35                
+  abuse-upcoding.js                 |     100 |    78.26 |     100 |     100 | 36-38,40,42,47       
+  fraud-duplicate-claim.js          |     100 |    86.36 |     100 |     100 | 52,54-55             
+  fraud-invalid-provider.js         |     100 |     92.3 |     100 |     100 | 47                   
+  fraud-phantom-billing.js          |     100 |      100 |     100 |     100 |                      
+  index.js                          |     100 |      100 |     100 |     100 |                      
+  rulesEngine.js                    |   98.95 |       84 |     100 |   98.95 | 89                   
+  waste-duplicate-service.js        |     100 |       90 |     100 |     100 | 43,50                
+  waste-medically-unlikely-units.js |     100 |    81.81 |     100 |     100 | 28,31                
+  waste-unnecessary-pattern.js      |     100 |    83.33 |     100 |     100 | 42-44,46,53          
+------------------------------------|---------|----------|---------|---------|----------------------

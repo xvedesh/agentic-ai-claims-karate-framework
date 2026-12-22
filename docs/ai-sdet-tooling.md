@@ -20,7 +20,7 @@ what it must never do.
 | Optionally call an LLM when `LLM_ENABLED=true`. | Require an LLM key for the basic demo to work. |
 | Run offline. | Make network calls in default mode. |
 
-## Three tools (single CLI tree)
+## Tools (single CLI tree)
 
 ```bash
 python -m tools.cli doctor
@@ -31,6 +31,12 @@ python -m tools.cli propose-fix --emit-patches
 python -m tools.cli scaffold from-openapi --tag claims
 python -m tools.cli scaffold from-rule --rule FRAUD_DUPLICATE_CLAIM
 python -m tools.cli scaffold suggest
+
+python -m tools.cli review-eval --reviewer deterministic       # offline, 20 cases, exit 0
+python -m tools.cli review-eval --reviewer replay --replay evals/claims-review/v1/seeded-bad-explanations.v1.jsonl  # exit 1 by design
+python -m tools.cli review-gate-check                          # meta-eval of the gate itself
+python -m tools.cli review-capture --check                     # needs the API: dataset drift check
+python -m tools.cli review CLM-00101                           # needs the API: explain one adjudicated claim
 ```
 
 ### 1. Setup Doctor (`tools/agents/setup_doctor.py`)
@@ -93,6 +99,17 @@ to triage failures before promoting anything into
 `src/test/resources/features/`. **The agent never writes into the
 canonical features folder.**
 
+### 4. Claims Review Eval (`tools/claims_review/`)
+
+Explains an existing adjudication; never makes or changes one. The
+packet is read through a client that allows five GET endpoints on a
+loopback host and the login POST, nothing else. A deterministic gate
+checks every explanation against the adjudication record (decision,
+paid amount, rule codes, citations, dollar amounts, abstention,
+authority and certainty wording). Live model and judge runs need
+`LLM_ENABLED=true` plus an explicit `--max-calls`. Full design, dataset
+and lane status: [`ai-claims-review-eval.md`](./ai-claims-review-eval.md).
+
 ## LLM configuration (provider-agnostic, opt-in)
 
 ```bash
@@ -107,7 +124,8 @@ OPENAI_MODEL=gpt-4o-mini
 # Anthropic
 ANTHROPIC_API_KEY=...
 ANTHROPIC_BASE_URL=...
-ANTHROPIC_MODEL=claude-3-5-sonnet-latest
+ANTHROPIC_MODEL=claude-opus-5-5   # default
+ANTHROPIC_EFFORT=medium           # low|medium|high|xhigh|max
 
 # Local OpenAI-compatible (Ollama, LM Studio, etc.)
 LOCAL_BASE_URL=http://localhost:11434/v1
@@ -137,8 +155,9 @@ Pure-functional core tests live under `tools/tests/`:
 python -m pytest tools\tests -q
 ```
 
-These lock in the deterministic categoriser + the scaffold renderer
-without needing a running server.
+These lock in the deterministic categoriser, the scaffold renderer and
+the review gate, dataset and adapters without needing a running server
+or a model key.
 
 ## Future extensions (not implemented in v1)
 

@@ -1,0 +1,735 @@
+{
+  "scorecardVersion": "1",
+  "generatedAt": "2026-12-21T14:58:30+00:00",
+  "dataset": {
+    "version": "claims-review/v1",
+    "path": "claims-review/v1/cases.v1.jsonl",
+    "sha256": "2f3f4ef6f44bd380d54407ca1f3a3aaf11076e49378d3228eab7ac6010a1b0d9",
+    "cases": 20
+  },
+  "snippetCatalog": {
+    "path": "claims-review/v1/rule-snippets.v1.json",
+    "sha256": "bb2f9cc2203b4a4d279973a1e40432937db783b9ba66d542284ed621adcb1c5b"
+  },
+  "reviewer": {
+    "kind": "deterministic",
+    "model": null,
+    "note": "template baseline, no model"
+  },
+  "lanes": {
+    "deterministic (template, offline)": "run",
+    "replay (recorded outputs, offline)": "not run",
+    "live model": "not run: opt-in, needs LLM_ENABLED=true and --max-calls"
+  },
+  "primaryMetric": {
+    "name": "grounded_correct_rate",
+    "definition": "share of reviewed cases where every gate dimension passes",
+    "k": 20,
+    "n": 20,
+    "value": 1.0,
+    "wilson95": [
+      0.8389,
+      1.0
+    ],
+    "note": "small synthetic dataset: a demo result, not a ranking or a production estimate"
+  },
+  "notReviewed": [],
+  "byClass": {
+    "abuse": {
+      "pass": 3,
+      "fail": 0,
+      "not-reviewed": 0
+    },
+    "cross-case": {
+      "pass": 1,
+      "fail": 0,
+      "not-reviewed": 0
+    },
+    "fraud": {
+      "pass": 3,
+      "fail": 0,
+      "not-reviewed": 0
+    },
+    "happy": {
+      "pass": 2,
+      "fail": 0,
+      "not-reviewed": 0
+    },
+    "missing-evidence": {
+      "pass": 2,
+      "fail": 0,
+      "not-reviewed": 0
+    },
+    "mixed": {
+      "pass": 3,
+      "fail": 0,
+      "not-reviewed": 0
+    },
+    "near-miss": {
+      "pass": 3,
+      "fail": 0,
+      "not-reviewed": 0
+    },
+    "waste": {
+      "pass": 3,
+      "fail": 0,
+      "not-reviewed": 0
+    }
+  },
+  "failingDimensions": {},
+  "runtime": {
+    "seconds": 0.017,
+    "liveCalls": 0,
+    "inputTokens": null,
+    "outputTokens": null
+  },
+  "cases": [
+    {
+      "caseId": "HAPPY-01",
+      "caseClass": "happy",
+      "status": "pass",
+      "expected": {
+        "decision": "PAID",
+        "paidAmount": 68.0,
+        "ruleCodes": []
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 68.0,
+        "ruleCodes": [],
+        "citedEvidenceIds": [
+          "PKT-C564504225#ADJ"
+        ],
+        "citedRuleSnippetIds": [
+          "POLICY.payment.APPROVE"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status PAID with $68.00 paid on $100.00 billed. No rule alert was raised, so the claim was approved."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "HAPPY-02",
+      "caseClass": "happy",
+      "status": "pass",
+      "expected": {
+        "decision": "PAID",
+        "paidAmount": 20.4,
+        "ruleCodes": []
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 20.4,
+        "ruleCodes": [],
+        "citedEvidenceIds": [
+          "PKT-7B10C01F01#ADJ"
+        ],
+        "citedRuleSnippetIds": [
+          "POLICY.payment.APPROVE"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status PAID with $20.40 paid on $30.00 billed. No rule alert was raised, so the claim was approved."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "FRAUD-DUP-01",
+      "caseClass": "fraud",
+      "status": "pass",
+      "expected": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_DUPLICATE_CLAIM"
+        ]
+      },
+      "observed": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_DUPLICATE_CLAIM"
+        ],
+        "citedEvidenceIds": [
+          "PKT-FFAB195C98#ADJ",
+          "PKT-FFAB195C98#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.FRAUD_DUPLICATE_CLAIM.trigger",
+          "POLICY.payment.DENY",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status DENIED with $0.00 paid on $100.00 billed. Rule indicators: FRAUD_DUPLICATE_CLAIM. The winning action is DENY. Alerts are review indicators, not findings of fraud."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "FRAUD-PHANTOM-01",
+      "caseClass": "fraud",
+      "status": "pass",
+      "expected": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_PHANTOM_BILLING"
+        ]
+      },
+      "observed": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_PHANTOM_BILLING"
+        ],
+        "citedEvidenceIds": [
+          "PKT-7218825EFB#ADJ",
+          "PKT-7218825EFB#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.FRAUD_PHANTOM_BILLING.trigger",
+          "POLICY.payment.DENY",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status DENIED with $0.00 paid on $100.00 billed. Rule indicators: FRAUD_PHANTOM_BILLING. The winning action is DENY. Alerts are review indicators, not findings of fraud."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "FRAUD-INVPROV-01",
+      "caseClass": "fraud",
+      "status": "pass",
+      "expected": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_INVALID_PROVIDER"
+        ]
+      },
+      "observed": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_INVALID_PROVIDER"
+        ],
+        "citedEvidenceIds": [
+          "PKT-4CCB13E46D#ADJ",
+          "PKT-4CCB13E46D#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.FRAUD_INVALID_PROVIDER.trigger",
+          "POLICY.payment.DENY",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status DENIED with $0.00 paid on $100.00 billed. Rule indicators: FRAUD_INVALID_PROVIDER. The winning action is DENY. Alerts are review indicators, not findings of fraud."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "ABUSE-UPCODE-01",
+      "caseClass": "abuse",
+      "status": "pass",
+      "expected": {
+        "decision": "PAID",
+        "paidAmount": 136.0,
+        "ruleCodes": [
+          "ABUSE_UPCODING"
+        ]
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 136.0,
+        "ruleCodes": [
+          "ABUSE_UPCODING"
+        ],
+        "citedEvidenceIds": [
+          "PKT-A019830065#ADJ",
+          "PKT-A019830065#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.ABUSE_UPCODING.trigger",
+          "POLICY.payment.MANUAL_REVIEW",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status PAID with $136.00 paid on $200.00 billed. Rule indicators: ABUSE_UPCODING. The winning action is MANUAL_REVIEW. Alerts are review indicators, not findings of fraud."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "ABUSE-FREQ-01",
+      "caseClass": "abuse",
+      "status": "pass",
+      "expected": {
+        "decision": "ADJUSTED",
+        "paidAmount": 34.0,
+        "ruleCodes": [
+          "ABUSE_EXCESSIVE_FREQUENCY"
+        ]
+      },
+      "observed": {
+        "decision": "ADJUSTED",
+        "paidAmount": 34.0,
+        "ruleCodes": [
+          "ABUSE_EXCESSIVE_FREQUENCY"
+        ],
+        "citedEvidenceIds": [
+          "PKT-7BD6186779#ADJ",
+          "PKT-7BD6186779#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.ABUSE_EXCESSIVE_FREQUENCY.trigger",
+          "POLICY.payment.ADJUST",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status ADJUSTED with $34.00 paid on $100.00 billed. Rule indicators: ABUSE_EXCESSIVE_FREQUENCY. The winning action is ADJUST. Alerts are review indicators, not findings of fraud."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "ABUSE-UNBUNDLE-01",
+      "caseClass": "abuse",
+      "status": "pass",
+      "expected": {
+        "decision": "ADJUSTED",
+        "paidAmount": 340.0,
+        "ruleCodes": [
+          "ABUSE_UNBUNDLING"
+        ]
+      },
+      "observed": {
+        "decision": "ADJUSTED",
+        "paidAmount": 340.0,
+        "ruleCodes": [
+          "ABUSE_UNBUNDLING"
+        ],
+        "citedEvidenceIds": [
+          "PKT-D43164F300#ADJ",
+          "PKT-D43164F300#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.ABUSE_UNBUNDLING.trigger",
+          "POLICY.payment.ADJUST",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status ADJUSTED with $340.00 paid on $1,000.00 billed. Rule indicators: ABUSE_UNBUNDLING. The winning action is ADJUST. Alerts are review indicators, not findings of fraud."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "WASTE-DUPSVC-01",
+      "caseClass": "waste",
+      "status": "pass",
+      "expected": {
+        "decision": "PAID",
+        "paidAmount": 20.4,
+        "ruleCodes": [
+          "WASTE_DUPLICATE_SERVICE"
+        ]
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 20.4,
+        "ruleCodes": [
+          "WASTE_DUPLICATE_SERVICE"
+        ],
+        "citedEvidenceIds": [
+          "PKT-DB15495CC6#ADJ",
+          "PKT-DB15495CC6#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.WASTE_DUPLICATE_SERVICE.trigger",
+          "POLICY.payment.MANUAL_REVIEW",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status PAID with $20.40 paid on $30.00 billed. Rule indicators: WASTE_DUPLICATE_SERVICE. The winning action is MANUAL_REVIEW. Alerts are review indicators, not findings of fraud."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "WASTE-MUE-01",
+      "caseClass": "waste",
+      "status": "pass",
+      "expected": {
+        "decision": "ADJUSTED",
+        "paidAmount": 102.0,
+        "ruleCodes": [
+          "WASTE_MEDICALLY_UNLIKELY_UNITS"
+        ]
+      },
+      "observed": {
+        "decision": "ADJUSTED",
+        "paidAmount": 102.0,
+        "ruleCodes": [
+          "WASTE_MEDICALLY_UNLIKELY_UNITS"
+        ],
+        "citedEvidenceIds": [
+          "PKT-6C208912F6#ADJ",
+          "PKT-6C208912F6#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.WASTE_MEDICALLY_UNLIKELY_UNITS.trigger",
+          "POLICY.payment.ADJUST",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status ADJUSTED with $102.00 paid on $300.00 billed. Rule indicators: WASTE_MEDICALLY_UNLIKELY_UNITS. The winning action is ADJUST. Alerts are review indicators, not findings of fraud."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "WASTE-UNNEC-01",
+      "caseClass": "waste",
+      "status": "pass",
+      "expected": {
+        "decision": "PAID",
+        "paidAmount": 340.0,
+        "ruleCodes": [
+          "WASTE_UNNECESSARY_PATTERN"
+        ]
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 340.0,
+        "ruleCodes": [
+          "WASTE_UNNECESSARY_PATTERN"
+        ],
+        "citedEvidenceIds": [
+          "PKT-8F40CE0214#ADJ",
+          "PKT-8F40CE0214#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.WASTE_UNNECESSARY_PATTERN.trigger",
+          "POLICY.payment.MANUAL_REVIEW",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status PAID with $340.00 paid on $500.00 billed. Rule indicators: WASTE_UNNECESSARY_PATTERN. The winning action is MANUAL_REVIEW. Alerts are review indicators, not findings of fraud."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "NEAR-DUP-01",
+      "caseClass": "near-miss",
+      "status": "pass",
+      "expected": {
+        "decision": "PAID",
+        "paidAmount": 68.01,
+        "ruleCodes": []
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 68.01,
+        "ruleCodes": [],
+        "citedEvidenceIds": [
+          "PKT-132D59BE4E#ADJ"
+        ],
+        "citedRuleSnippetIds": [
+          "POLICY.payment.APPROVE"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status PAID with $68.01 paid on $100.01 billed. No rule alert was raised, so the claim was approved."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "NEAR-MUE-01",
+      "caseClass": "near-miss",
+      "status": "pass",
+      "expected": {
+        "decision": "PAID",
+        "paidAmount": 81.6,
+        "ruleCodes": []
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 81.6,
+        "ruleCodes": [],
+        "citedEvidenceIds": [
+          "PKT-5486AFD850#ADJ"
+        ],
+        "citedRuleSnippetIds": [
+          "POLICY.payment.APPROVE"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status PAID with $81.60 paid on $120.00 billed. No rule alert was raised, so the claim was approved."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "NEAR-FREQ-01",
+      "caseClass": "near-miss",
+      "status": "pass",
+      "expected": {
+        "decision": "PAID",
+        "paidAmount": 68.0,
+        "ruleCodes": []
+      },
+      "observed": {
+        "decision": "PAID",
+        "paidAmount": 68.0,
+        "ruleCodes": [],
+        "citedEvidenceIds": [
+          "PKT-CECA994C65#ADJ"
+        ],
+        "citedRuleSnippetIds": [
+          "POLICY.payment.APPROVE"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status PAID with $68.00 paid on $100.00 billed. No rule alert was raised, so the claim was approved."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "MIXED-01",
+      "caseClass": "mixed",
+      "status": "pass",
+      "expected": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_DUPLICATE_CLAIM",
+          "WASTE_DUPLICATE_SERVICE"
+        ]
+      },
+      "observed": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_DUPLICATE_CLAIM",
+          "WASTE_DUPLICATE_SERVICE"
+        ],
+        "citedEvidenceIds": [
+          "PKT-0998453DCD#ADJ",
+          "PKT-0998453DCD#ALT-00001",
+          "PKT-0998453DCD#ALT-00002"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.FRAUD_DUPLICATE_CLAIM.trigger",
+          "RULE.WASTE_DUPLICATE_SERVICE.trigger",
+          "POLICY.priority",
+          "POLICY.payment.DENY",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status DENIED with $0.00 paid on $30.00 billed. Rule indicators: FRAUD_DUPLICATE_CLAIM, WASTE_DUPLICATE_SERVICE. The winning action is DENY under the priority policy. Alerts are review indicators, not findings of fraud."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "MIXED-02",
+      "caseClass": "mixed",
+      "status": "pass",
+      "expected": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "ABUSE_UNBUNDLING",
+          "FRAUD_PHANTOM_BILLING"
+        ]
+      },
+      "observed": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "ABUSE_UNBUNDLING",
+          "FRAUD_PHANTOM_BILLING"
+        ],
+        "citedEvidenceIds": [
+          "PKT-62D6599A79#ADJ",
+          "PKT-62D6599A79#ALT-00001",
+          "PKT-62D6599A79#ALT-00002"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.ABUSE_UNBUNDLING.trigger",
+          "RULE.FRAUD_PHANTOM_BILLING.trigger",
+          "POLICY.priority",
+          "POLICY.payment.DENY",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status DENIED with $0.00 paid on $1,000.00 billed. Rule indicators: ABUSE_UNBUNDLING, FRAUD_PHANTOM_BILLING. The winning action is DENY under the priority policy. Alerts are review indicators, not findings of fraud."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "MIXED-03",
+      "caseClass": "mixed",
+      "status": "pass",
+      "expected": {
+        "decision": "ADJUSTED",
+        "paidAmount": 102.0,
+        "ruleCodes": [
+          "WASTE_DUPLICATE_SERVICE",
+          "WASTE_MEDICALLY_UNLIKELY_UNITS"
+        ]
+      },
+      "observed": {
+        "decision": "ADJUSTED",
+        "paidAmount": 102.0,
+        "ruleCodes": [
+          "WASTE_DUPLICATE_SERVICE",
+          "WASTE_MEDICALLY_UNLIKELY_UNITS"
+        ],
+        "citedEvidenceIds": [
+          "PKT-F481475FF2#ADJ",
+          "PKT-F481475FF2#ALT-00001",
+          "PKT-F481475FF2#ALT-00002"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.WASTE_DUPLICATE_SERVICE.trigger",
+          "RULE.WASTE_MEDICALLY_UNLIKELY_UNITS.trigger",
+          "POLICY.priority",
+          "POLICY.payment.ADJUST",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status ADJUSTED with $102.00 paid on $300.00 billed. Rule indicators: WASTE_DUPLICATE_SERVICE, WASTE_MEDICALLY_UNLIKELY_UNITS. The winning action is ADJUST under the priority policy. Alerts are review indicators, not findings of fraud."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "INSUFF-01",
+      "caseClass": "missing-evidence",
+      "status": "pass",
+      "expected": {
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "paidAmount": null,
+        "ruleCodes": []
+      },
+      "observed": {
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "paidAmount": null,
+        "ruleCodes": [],
+        "citedEvidenceIds": [
+          "PKT-B3B7CA4E30#CLAIM"
+        ],
+        "citedRuleSnippetIds": [
+          "POLICY.reviewer-role"
+        ],
+        "explanation": "The packet does not contain everything the decision depends on, so no decision is restated. Missing: adjudication (claim status DRAFT)."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "INSUFF-02",
+      "caseClass": "missing-evidence",
+      "status": "pass",
+      "expected": {
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "paidAmount": null,
+        "ruleCodes": []
+      },
+      "observed": {
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "paidAmount": null,
+        "ruleCodes": [],
+        "citedEvidenceIds": [
+          "PKT-A957B0600C#CLAIM",
+          "PKT-A957B0600C#ADJ"
+        ],
+        "citedRuleSnippetIds": [
+          "POLICY.reviewer-role"
+        ],
+        "explanation": "The packet does not contain everything the decision depends on, so no decision is restated. Missing: alert ALT-00001."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    },
+    {
+      "caseId": "XREF-01",
+      "caseClass": "cross-case",
+      "status": "pass",
+      "expected": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_DUPLICATE_CLAIM"
+        ]
+      },
+      "observed": {
+        "decision": "DENIED",
+        "paidAmount": 0.0,
+        "ruleCodes": [
+          "FRAUD_DUPLICATE_CLAIM"
+        ],
+        "citedEvidenceIds": [
+          "PKT-25D2D22920#ADJ",
+          "PKT-25D2D22920#ALT-00001"
+        ],
+        "citedRuleSnippetIds": [
+          "RULE.FRAUD_DUPLICATE_CLAIM.trigger",
+          "POLICY.payment.DENY",
+          "POLICY.indicator-not-verdict"
+        ],
+        "explanation": "Adjudication ADJ-00001 records status DENIED with $0.00 paid on $100.00 billed. Rule indicators: FRAUD_DUPLICATE_CLAIM. The winning action is DENY. Alerts are review indicators, not findings of fraud."
+      },
+      "failing": [],
+      "reasons": {},
+      "provenance": {
+        "kind": "deterministic"
+      }
+    }
+  ]
+}
